@@ -1577,15 +1577,15 @@ a.work-thumbnail:active {
     background: radial-gradient(closest-side, var(--cover-pool), transparent);
 }
 
-/* no photo here, so the year needs no shade behind it; on the light version it reads dark */
+/* no photo here, so the year needs no shade behind it and sits quietly in secondary text color */
 .work-thumbnail:has(.cover-screens)::before,
 .work-thumbnail:has(.cover-kiosk)::before {
     content: none;
 }
 
-:root:not(.dark-theme) .work-thumbnail:has(.cover-screens),
-:root:not(.dark-theme) .work-thumbnail:has(.cover-kiosk) {
-    color: var(--text-primary);
+.work-thumbnail:has(.cover-screens),
+.work-thumbnail:has(.cover-kiosk) {
+    color: var(--text-secondary);
 }
 
 /* ===== Price Portal cover: the flat laser-cut sheet at rest, folding into the kiosk on hover =====
@@ -1605,15 +1605,15 @@ a.work-thumbnail:active {
     --kiosk-ease: cubic-bezier(0.22, 1, 0.36, 1);
     --kiosk-dur: 1.4s; /* the whole fold; every curve below is relative to it */
     --kiosk-bg:
-        radial-gradient(133.333cqh 90cqh at 50% 46%, #F8F7F3, transparent 76%),
-        linear-gradient(165deg, #EAE7E0, #D5D0C6);
-    --kiosk-grid-minor: rgb(30 45 80 / 0.048);
-    --kiosk-grid-major: rgb(30 45 80 / 0.105);
+        radial-gradient(133.333cqh 90cqh at 50% 46%, #EFF5FE, transparent 76%),
+        linear-gradient(165deg, #DDE9FA, #C2D6F3);
+    --kiosk-grid-minor: rgb(24 62 162 / 0.055);
+    --kiosk-grid-major: rgb(24 62 162 / 0.13);
     --kiosk-sheet-fill: rgb(255 255 255 / 0.62);
-    --kiosk-cut: #1C399C;
-    --kiosk-score: #D9A514;
-    --kiosk-pool: rgb(47 99 207 / 0.18);
-    --kiosk-floor-shadow: rgb(28 28 34 / 0.36);
+    --kiosk-cut: #14359E;
+    --kiosk-score: #D2950A;
+    --kiosk-pool: rgb(35 90 220 / 0.2);
+    --kiosk-floor-shadow: rgb(16 32 76 / 0.36);
     /* unfolding curves (see Timing below); the assembled state swaps in the folding ones */
     --kiosk-fold: cubic-bezier(0.65, 0, 0.35, 1);
     --kiosk-fold-left: cubic-bezier(0.4, 0, 0.2, 1);
