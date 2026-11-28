@@ -358,9 +358,19 @@ applyTheme();
 // and decodes them ahead of the click, and the switch itself never waits for them
 function picturesForTheme(theme) {
     const imgs = [];
-    document.querySelectorAll(".work-thumbnail :is(.cover-screens, .cover-wall)").forEach((cover) => {
+    const noHover = window.matchMedia("(hover: none)").matches;
+    document.querySelectorAll(".work-thumbnail :is(.cover-screens, .cover-wall, .cover-kiosk)").forEach((cover) => {
         if (cover.matches(".is-live, .is-still")) imgs.push(...livePictures(cover, theme));
-        imgs.push(...cover.querySelectorAll(`img.cover-poster.is-${theme}`));
+        if (cover.classList.contains("cover-kiosk")) {
+            if (!noHover || cover.classList.contains("is-flat")) {
+                imgs.push(...cover.querySelectorAll(`img.cover-poster:not(.is-3d).is-${theme}`));
+            }
+            if (noHover && !cover.classList.contains("is-flat")) {
+                imgs.push(...cover.querySelectorAll(`img.cover-poster.is-3d.is-${theme}`));
+            }
+        } else {
+            imgs.push(...cover.querySelectorAll(`img.cover-poster.is-${theme}`));
+        }
     });
     // only the ones on or near the screen hold the switch up; the rest just start loading
     const near = (img) => {
@@ -921,6 +931,129 @@ document.querySelectorAll(".work-thumbnail .cover-screens").forEach((cover) => {
         target.y = 0;
         if (current.x || current.y) go();
     });
+});
+
+// Price Portal cover: one still picture at rest (flat on hover devices, assembled on touch). Pointing at it mounts
+// the live GPU-composited 3D net for the fold and gentle cursor tilt, then returns to the still picture once settled
+const KIOSK_SETTLE = 1450; // ms for the unfolded parts to settle back onto the sheet (style.css: --kiosk-dur, 1.4s)
+
+document.querySelectorAll(".work-thumbnail .cover-kiosk").forEach((cover) => {
+    const thumb = cover.closest(".work-thumbnail");
+    const zone = coverZone(cover);
+    const card = cover.closest(".work-card") || thumb;
+    const turntable = cover.querySelector(".kiosk-turntable");
+    const rig = cover.querySelector(".kiosk-rig");
+    const target = { x: 0, y: 0 };
+    const current = { x: 0, y: 0 };
+    let frame = 0;
+    let lastTime = 0;
+    let restTimer = 0;
+    let thumbRect = null;
+
+    const clearRect = () => (thumbRect = null);
+    window.addEventListener("resize", clearRect, { passive: true });
+    window.addEventListener("scroll", clearRect, { passive: true });
+
+    function place() {
+        if (!turntable) return;
+        if (!current.x && !current.y) {
+            turntable.style.transform = "";
+            return;
+        }
+        const rx = (-current.y * 4.5).toFixed(2);
+        const ry = (current.x * 8).toFixed(2);
+        turntable.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+    }
+
+    function step(time) {
+        const dt = lastTime ? Math.min(time - lastTime, 50) : 16.7;
+        lastTime = time;
+        const k = 1 - Math.pow(1 - LEAN_EASE, dt / 16.7);
+        current.x += (target.x - current.x) * k;
+        current.y += (target.y - current.y) * k;
+        const settled = Math.abs(target.x - current.x) < 0.002 && Math.abs(target.y - current.y) < 0.002;
+        if (settled) {
+            current.x = target.x;
+            current.y = target.y;
+        }
+        place();
+        frame = settled ? 0 : requestAnimationFrame(step);
+    }
+
+    function go() {
+        if (!frame) {
+            lastTime = 0;
+            frame = requestAnimationFrame(step);
+        }
+    }
+
+    function mountLive() {
+        if (cover.classList.contains("is-live")) return;
+        cover.classList.add("is-warm");
+        if (rig) getComputedStyle(rig).transform; // lock resting flat transform before enabling transition
+        cover.classList.replace("is-warm", "is-live");
+    }
+
+    function wake() {
+        clearTimeout(restTimer);
+        if (cover.classList.contains("is-live")) return;
+        whenScrollQuiet(() => {
+            if (!inUse(zone, card) && !cover.classList.contains("is-assembled")) return;
+            mountLive();
+        });
+    }
+
+    function rest() {
+        restTimer = 0;
+        if (inUse(zone, card) || cover.classList.contains("is-assembled")) return;
+        if (frame || current.x || current.y) {
+            restTimer = setTimeout(rest, 200);
+            return;
+        }
+        restTimer = whenScrollQuiet(() => {
+            if (!inUse(zone, card) && !cover.classList.contains("is-assembled")) {
+                cover.classList.remove("is-live", "is-warm");
+            }
+        });
+    }
+
+    watchCoverUse(zone, card, wake, () => {
+        clearTimeout(restTimer);
+        restTimer = setTimeout(rest, reduceMotion.matches ? 0 : KIOSK_SETTLE);
+    });
+
+    thumb.addEventListener("pointerenter", (e) => {
+        if (e.pointerType === "mouse") thumbRect = thumb.getBoundingClientRect();
+    });
+
+    thumb.addEventListener("pointermove", (e) => {
+        if (e.pointerType !== "mouse" || reduceMotion.matches || !cover.classList.contains("is-live")) return;
+        if (!thumbRect) thumbRect = thumb.getBoundingClientRect();
+        target.x = ((e.clientX - thumbRect.left) / thumbRect.width) * 2 - 1;
+        target.y = ((e.clientY - thumbRect.top) / thumbRect.height) * 2 - 1;
+        go();
+    });
+
+    thumb.addEventListener("pointerleave", () => {
+        thumbRect = null;
+        target.x = 0;
+        target.y = 0;
+        if (current.x || current.y) go();
+    });
+
+    // On the case study page hero (a non-link div.work-thumbnail), tapping toggles flat <-> 3D
+    if (thumb.tagName !== "A") {
+        thumb.addEventListener("click", () => {
+            clearTimeout(restTimer);
+            mountLive();
+            // With no hover the cover rests assembled (style.css), so a tap goes to the flat sheet and back instead
+            const noHover = window.matchMedia("(hover: none)").matches;
+            const assembled = noHover ? !cover.classList.toggle("is-flat") : cover.classList.toggle("is-assembled");
+            if ((noHover || !assembled) && !inUse(zone, card)) {
+                restTimer = setTimeout(rest, reduceMotion.matches ? 0 : KIOSK_SETTLE);
+            }
+        });
+    }
 });
 
 // The portfolio cover's wall of sections: pointing at it (or at its slice on the Work page, or tabbing to its
@@ -1541,7 +1674,7 @@ function addMediaControls(video) {
     video.parentElement.addEventListener("pointerenter", opened); // pointing at the phone opens the bar (style.css)
 }
 
-const recordings = document.querySelectorAll(".phone > video");
+const recordings = document.querySelectorAll(".phone > video, .video-frame > video");
 
 // Plays a recording as it nears the screen and pauses it once it's off, so only the ones in view download and decode
 const recordingWatcher = "IntersectionObserver" in window && new IntersectionObserver((entries) => {
@@ -1569,7 +1702,7 @@ recordings.forEach((video) => {
 // The copy inside is fresh: a recording picks up where the small one was, and has its own controls.
 // When its card holds more than one item, a bar at the bottom steps through them (previous, "2 of 3", next),
 // as do Left / Right and, on touch screens, a sideways swipe. It stops at either end
-const zoomables = document.querySelectorAll(".case-stage > .phone, .case-stage > .shot.is-actual, .case-shot > .shot.is-actual, .case-row-col > .shot.is-actual, .case-aside > .phone");
+const zoomables = document.querySelectorAll(".case-stage > .phone, .case-stage > .video-frame, .case-stage > .shot.is-actual, .case-stage > .shot.is-wide, .case-shot > .shot.is-actual, .case-row-col > .shot.is-actual, .case-aside > .phone, .case-aside > .shot.is-actual");
 
 if (zoomables.length && typeof HTMLDialogElement === "function") {
     const mediaDialog = document.createElement("dialog");

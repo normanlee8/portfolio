@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Price Portal - Norman Lee</title>
+    <meta name="description" content="Designing and laser-cutting an interactive wayfinding kiosk for UC San Diego's Price Center, pairing a custom physical shell and ID card reader with an iPad directory.">
+    <link rel="canonical" href="https://normanmade.com/work/price-portal">
+    <!-- Link Previews -->
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="normanmade.com">
+    <meta property="og:title" content="Price Portal">
+    <meta property="og:description" content="Designing and laser-cutting an interactive wayfinding kiosk for UC San Diego's Price Center, pairing a custom physical shell and ID card reader with an iPad directory.">
+    <meta property="og:url" content="https://normanmade.com/work/price-portal">
+    <meta property="og:image" content="https://normanmade.com/images/og-image.png?v=3">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Norman Lee, User Experience Designer. Make life easier. Design with empathy.">
+    <meta name="twitter:card" content="summary_large_image">
+    <!-- Icons -->
+    <link rel="icon" href="/favicon.ico?v=4" sizes="48x48">
+    <link rel="icon" href="/favicon.svg?v=4" type="image/svg+xml">
+    <link rel="icon" href="/icon-192.png?v=4" type="image/png" sizes="192x192">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
+    <!-- Load Theme -->
+    <script>
+        // Prepared in the background (speculation rules, below): the fade-in waits until the page is shown (style.css)
+        if (document.prerendering) {
+            document.documentElement.classList.add("prerendering");
+            document.addEventListener("prerenderingchange", () => document.documentElement.classList.remove("prerendering"), { once: true });
+        }
+        {
+            const savedTheme = localStorage.getItem("theme");
+            const systemPrefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+            if (savedTheme === "dark" || (!savedTheme && systemPrefersDark)) {
+                document.documentElement.classList.add("dark-theme");
+            }
+        }
+        try {
+            let gfx = localStorage.getItem("gfx");
+            if (!gfx) {
+                const gl = document.createElement("canvas").getContext("webgl", { failIfMajorPerformanceCaveat: true });
+                gfx = gl ? "ok" : "low";
+                if (gl) gl.getExtension("WEBGL_lose_context")?.loseContext();
+                localStorage.setItem("gfx", gfx);
+                sessionStorage.setItem("gfx-checked", "1");
+            }
+            if (gfx === "low" || gfx === "slow") document.documentElement.classList.add("low-gfx");
+        } catch (e) {}
+    </script>
+    <link rel="preload" href="/assets/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="/js/script.js" defer></script>
+    <script type="speculationrules">
+        {"prefetch": [{"where": {"and": [{"href_matches": "/*"}, {"not": {"href_matches": ["/prototypes/*", "/*.pdf", "/*.png", "/*.webp", "/*.mp4"]}}]}, "eagerness": "immediate"}],
+         "prerender": [{"where": {"and": [{"href_matches": "/*"}, {"not": {"href_matches": ["/prototypes/*", "/*.pdf", "/*.png", "/*.webp", "/*.mp4"]}}]}, "eagerness": "moderate"}]}
+    </script>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header perma-line">
+        <div class="name">
+            <a href="/"><span class="name-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0"/></svg></span>NORMANLEE</a>
+        </div>
+        <div class="nav-container">
+            <button class="theme-toggle-btn" aria-label="Change to dark mode" title="Change to dark mode">
+                <!-- Sun Icon -->
+                <svg class="sun-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M8 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6m0 1a4 4 0 1 0 0-8 4 4 0 0 0 0 8M8 0a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 0m0 13a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 13m8-5a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2a.5.5 0 0 1 .5.5M3 8a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2A.5.5 0 0 1 3 8m10.657-5.657a.5.5 0 0 1 0 .707l-1.414 1.415a.5.5 0 1 1-.707-.708l1.414-1.414a.5.5 0 0 1 .707 0m-9.193 9.193a.5.5 0 0 1 0 .707L3.05 13.657a.5.5 0 0 1-.707-.707l1.414-1.414a.5.5 0 0 1 .707 0m9.193 2.121a.5.5 0 0 1-.707 0l-1.414-1.414a.5.5 0 0 1 .707-.707l1.414 1.414a.5.5 0 0 1 0 .707M4.464 4.465a.5.5 0 0 1-.707 0L2.343 3.05a.5.5 0 1 1 .707-.707l1.414 1.414a.5.5 0 0 1 0 .708"/>
+                </svg>
+                <!-- Sun Icon Fill -->
+                <svg class="sun-icon-fill" xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M8 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M8 0a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 0m0 13a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 13m8-5a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2a.5.5 0 0 1 .5.5M3 8a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2A.5.5 0 0 1 3 8m10.657-5.657a.5.5 0 0 1 0 .707l-1.414 1.415a.5.5 0 1 1-.707-.708l1.414-1.414a.5.5 0 0 1 .707 0m-9.193 9.193a.5.5 0 0 1 0 .707L3.05 13.657a.5.5 0 0 1-.707-.707l1.414-1.414a.5.5 0 0 1 .707 0m9.193 2.121a.5.5 0 0 1-.707 0l-1.414-1.414a.5.5 0 0 1 .707-.707l1.414 1.414a.5.5 0 0 1 0 .707M4.464 4.465a.5.5 0 0 1-.707 0L2.343 3.05a.5.5 0 1 1 .707-.707l1.414 1.414a.5.5 0 0 1 0 .708"/>
+                </svg>
+                <!-- Moon Icon -->
+                <svg class="moon-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M6 .278a.77.77 0 0 1 .08.858 7.2 7.2 0 0 0-.878 3.46c0 4.021 3.278 7.277 7.318 7.277q.792-.001 1.533-.16a.79.79 0 0 1 .81.316.73.73 0 0 1-.031.893A8.35 8.35 0 0 1 8.344 16C3.734 16 0 12.286 0 7.71 0 4.266 2.114 1.312 5.124.06A.75.75 0 0 1 6 .278M4.858 1.311A7.27 7.27 0 0 0 1.025 7.71c0 4.02 3.279 7.276 7.319 7.276a7.32 7.32 0 0 0 5.205-2.162q-.506.063-1.029.063c-4.61 0-8.343-3.714-8.343-8.29 0-1.167.242-2.278.681-3.286"/>
+                </svg>
+                <!-- Moon Icon Fill -->
+                <svg class="moon-icon-fill" xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M6 .278a.77.77 0 0 1 .08.858 7.2 7.2 0 0 0-.878 3.46c0 4.021 3.278 7.277 7.318 7.277q.792-.001 1.533-.16a.79.79 0 0 1 .81.316.73.73 0 0 1-.031.893A8.35 8.35 0 0 1 8.344 16C3.734 16 0 12.286 0 7.71 0 4.266 2.114 1.312 5.124.06A.75.75 0 0 1 6 .278"/>
+                </svg>
+            </button>
+            <button class="hamburger-menu" aria-label="Toggle menu" aria-expanded="false">
+                <span class="hamburger-box" aria-hidden="true">
+                    <span class="bar bar-top"></span>
+                    <span class="bar bar-middle"></span>
+                    <span class="bar bar-bottom"></span>
+                </span>
+            </button>
+        </div>
+        <div class="expanded-menu hidden" id="menu">
+            <a href="/" class="menu-item">
+                <!-- Home outline -->
+                <svg class="icon-outline" xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M8.354 1.146a.5.5 0 0 0-.708 0l-6 6A.5.5 0 0 0 1.5 7.5v7a.5.5 0 0 0 .5.5h4.5a.5.5 0 0 0 .5-.5v-4h2v4a.5.5 0 0 0 .5.5H14a.5.5 0 0 0 .5-.5v-7a.5.5 0 0 0-.146-.354L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293zM2.5 14V7.707l5.5-5.5 5.5 5.5V14H10v-4a.5.5 0 0 0-.5-.5h-3a.5.5 0 0 0-.5.5v4z"/>
+                </svg>
+                <!-- Home fill -->
+                <svg class="icon-fill" xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M6.5 14.5v-3.505c0-.245.25-.495.5-.495h2c.25 0 .5.25.5.5v3.5a.5.5 0 0 0 .5.5h4a.5.5 0 0 0 .5-.5v-7a.5.5 0 0 0-.146-.354L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293L8.354 1.146a.5.5 0 0 0-.708 0l-6 6A.5.5 0 0 0 1.5 7.5v7a.5.5 0 0 0 .5.5h4a.5.5 0 0 0 .5-.5"/>
+                </svg>
+                <span>Home</span>
+            </a>
+
+            <div class="nav-dropdown">
+                <a href="/work/" class="menu-item" aria-current="true">
+                    <!-- Briefcase outline -->
+                    <svg class="icon-outline" xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M6.5 1A1.5 1.5 0 0 0 5 2.5V3H1.5A1.5 1.5 0 0 0 0 4.5v8A1.5 1.5 0 0 0 1.5 14h13a1.5 1.5 0 0 0 1.5-1.5v-8A1.5 1.5 0 0 0 14.5 3H11v-.5A1.5 1.5 0 0 0 9.5 1zm0 1h3a.5.5 0 0 1 .5.5V3H6v-.5a.5.5 0 0 1 .5-.5m1.886 6.914L15 7.151V12.5a.5.5 0 0 1-.5.5h-13a.5.5 0 0 1-.5-.5V7.15l6.614 1.764a1.5 1.5 0 0 0 .772 0M1.5 4h13a.5.5 0 0 1 .5.5v1.616L8.129 7.948a.5.5 0 0 1-.258 0L1 6.116V4.5a.5.5 0 0 1 .5-.5"/>
+                    </svg>
+                    <!-- Briefcase fill -->
+                    <svg class="icon-fill" xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M6.5 1A1.5 1.5 0 0 0 5 2.5V3H1.5A1.5 1.5 0 0 0 0 4.5v1.384l7.614 2.03a1.5 1.5 0 0 0 .772 0L16 5.884V4.5A1.5 1.5 0 0 0 14.5 3H11v-.5A1.5 1.5 0 0 0 9.5 1zm0 1h3a.5.5 0 0 1 .5.5V3H6v-.5a.5.5 0 0 1 .5-.5"/>
+                        <path d="M0 12.5A1.5 1.5 0 0 0 1.5 14h13a1.5 1.5 0 0 0 1.5-1.5V6.85L8.129 8.947a.5.5 0 0 1-.258 0L0 6.85z"/>
+                    </svg>
+                    <span>Work</span>
+                </a>
+                <div class="project-menu">
+                    <div class="project-menu-panel">
+                        <a href="/work/apple-sports-concept" class="project-menu-item">Bringing Team Schedules and Results to Apple Sports</a>
+                        <a href="/work/price-portal" class="project-menu-item">Price Portal</a>
+                    </div>
+                </div>
+            </div>
+
+            <a href="/about" class="menu-item">
+                <!-- About Icon -->
+                <svg class="icon-outline" xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6m2-3a2 2 0 1 1-4 0 2 2 0 0 1 4 0m4 8c0 1-1 1-1 1H3s-1 0-1-1 1-4 6-4 6 3 6 4m-1-.004c-.001-.246-.154-.986-.832-1.664C11.516 10.68 10.289 10 8 10s-3.516.68-4.168 1.332c-.678.678-.83 1.418-.832 1.664z"/>
+                </svg>
+                <!-- About Fill -->
+                <svg class="icon-fill" xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M3 14s-1 0-1-1 1-4 6-4 6 3 6 4-1 1-1 1zm5-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6"/>
+                </svg>
+                <span>About</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Work -->
+    <div class="section-work">
+        <div class="work-card" data-fade>
+            <div class="work-thumbnail">
+                <div class="cover-kiosk" aria-hidden="true">
+                    <!-- the cover at rest, as one picture of itself; the live 3D net below is built only when pointed at (style.css) -->
+                    <img class="cover-poster is-light" src="/images/price-portal/cover-poster-light-960.webp" srcset="/images/price-portal/cover-poster-light-640.webp 1280w, /images/price-portal/cover-poster-light-960.webp 1920w, /images/price-portal/cover-poster-light-1320.webp 2640w" sizes="(max-width: 767px) calc(146vw - 47px), (max-width: 1023px) calc(146vw - 78px), min(88vw, 1290px)" alt="" width="2640" height="1320" loading="eager" fetchpriority="high"><img class="cover-poster is-dark" src="/images/price-portal/cover-poster-dark-960.webp" srcset="/images/price-portal/cover-poster-dark-640.webp 1280w, /images/price-portal/cover-poster-dark-960.webp 1920w, /images/price-portal/cover-poster-dark-1320.webp 2640w" sizes="(max-width: 767px) calc(146vw - 47px), (max-width: 1023px) calc(146vw - 78px), min(88vw, 1290px)" alt="" width="2640" height="1320" loading="eager" fetchpriority="high"><img class="cover-poster is-3d is-light" src="/images/price-portal/cover-poster-assembled-light-960.webp" srcset="/images/price-portal/cover-poster-assembled-light-640.webp 1280w, /images/price-portal/cover-poster-assembled-light-960.webp 1920w, /images/price-portal/cover-poster-assembled-light-1320.webp 2640w" sizes="(max-width: 767px) calc(146vw - 47px), (max-width: 1023px) calc(146vw - 78px), min(88vw, 1290px)" alt="" width="2640" height="1320" loading="eager" fetchpriority="high"><img class="cover-poster is-3d is-dark" src="/images/price-portal/cover-poster-assembled-dark-960.webp" srcset="/images/price-portal/cover-poster-assembled-dark-640.webp 1280w, /images/price-portal/cover-poster-assembled-dark-960.webp 1920w, /images/price-portal/cover-poster-assembled-dark-1320.webp 2640w" sizes="(max-width: 767px) calc(146vw - 47px), (max-width: 1023px) calc(146vw - 78px), min(88vw, 1290px)" alt="" width="2640" height="1320" loading="eager" fetchpriority="high">
+                    <div class="kiosk-viewport">
+                        <div class="kiosk-turntable">
+                            <div class="kiosk-rig">
+                                <span class="kiosk-floor-shadow"></span>
+                                <!-- Back: stays put; both sides hinge off its edges -->
+                                <div class="kiosk-part is-back">
+                                    <div class="kiosk-face">
+                                        <svg class="p-solid" viewBox="0 0 320 560">
+                                            <path d="M3,160 C3,126 70,120 92,76 C112,36 133,4 160,4 C187,4 208,36 228,76 C250,120 317,126 317,160 L317,560 L3,560 Z" fill="#F2EFE8" stroke="#CFCBC0" stroke-width="1.5"/>
+                                            <polygon points="160,26 123,95 197,95" fill="none" stroke="#FEDC4B" stroke-width="6.5" stroke-linejoin="round"/>
+                                            <path d="M160,36 L160,93 M142,59 C142,77 152,81 160,81 C168,81 178,77 178,59 M142,59 L137,67 M142,59 L147,67 M178,59 L173,67 M178,59 L183,67 M160,36 L153,48 M160,36 L167,48" fill="none" stroke="#1C399C" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                            <text x="160" y="135" text-anchor="middle" class="s-text" font-size="25.5" fill="#1C399C" letter-spacing="0.4">Price Portal</text>
+                                        </svg>
+                                        <svg class="p-wire" viewBox="0 0 320 560">
+                                            <path class="w-fill" d="M6,160 C6,128 74,122 95,78 C114,38 134,6 160,6 C186,6 206,38 225,78 C246,122 314,128 314,160 L314,227 L320,227 L320,278 L314,278 L314,337 L320,337 L320,388 L314,388 L314,447 L320,447 L320,498 L314,498 L314,560 L6,560 L6,498 L0,498 L0,447 L6,447 L6,388 L0,388 L0,337 L6,337 L6,278 L0,278 L0,227 L6,227 Z"/>
+                                            <path class="w-cut" d="M6,160 C6,128 74,122 95,78 C114,38 134,6 160,6 C186,6 206,38 225,78 C246,122 314,128 314,160 L314,227 L320,227 L320,278 L314,278 L314,337 L320,337 L320,388 L314,388 L314,447 L320,447 L320,498 L314,498 L314,560 L6,560 L6,498 L0,498 L0,447 L6,447 L6,388 L0,388 L0,337 L6,337 L6,278 L0,278 L0,227 L6,227 Z"/>
+                                            <rect class="w-cut" x="52" y="162" width="54" height="6"/><rect class="w-cut" x="214" y="162" width="54" height="6"/>
+                                            <polygon class="w-score" points="160,28 124,96 196,96"/>
+                                            <path class="w-score" d="M160,40 L160,92 M143,60 C143,78 152,82 160,82 C168,82 177,78 177,60"/>
+                                            <text x="160" y="136" text-anchor="middle" class="w-text" font-size="24">Price Portal</text>
+                                        </svg>
+                                    </div>
+                                </div>
+                                <!-- Left side: hinges off the back's left edge -->
+                                <div class="kiosk-part is-left">
+                                    <div class="kiosk-face">
+                                        <svg class="p-solid" viewBox="0 0 260 440">
+                                            <path d="M257,40 C242,8 190,6 164,52 C140,94 108,118 58,130 C22,139 3,164 3,200 L3,440 L257,440 Z" fill="#DFDCD3" stroke="#C5C0B4" stroke-width="1.5"/>
+                                            <g fill="#6E533E">
+                                                <rect x="252" y="107" width="5" height="51"/><rect x="252" y="217" width="5" height="51"/><rect x="252" y="327" width="5" height="51"/>
+                                                <rect x="3" y="253" width="5" height="40"/><rect x="3" y="349" width="5" height="40"/>
+                                                <polygon points="206.9,74.6 173.1,96 169.9,90.9 203.7,69.5"/><polygon points="97,144.1 63.2,165.5 60,160.4 93.8,139"/>
+                                            </g>
+                                        </svg>
+                                        <svg class="p-wire" viewBox="0 0 260 440">
+                                            <path class="w-fill" d="M254,40 C238,8 188,8 164,52 C140,94 108,118 60,130 C26,139 6,164 6,200 L6,205 L0,205 L0,245 L6,245 L6,301 L0,301 L0,341 L6,341 L6,397 L0,397 L0,437 L6,437 L6,440 L254,440 L254,433 L260,433 L260,382 L254,382 L254,323 L260,323 L260,272 L254,272 L254,213 L260,213 L260,162 L254,162 L254,103 L260,103 L260,52 L254,52 Z"/>
+                                            <path class="w-cut" d="M254,40 C238,8 188,8 164,52 C140,94 108,118 60,130 C26,139 6,164 6,200 L6,205 L0,205 L0,245 L6,245 L6,301 L0,301 L0,341 L6,341 L6,397 L0,397 L0,437 L6,437 L6,440 L254,440 L254,433 L260,433 L260,382 L254,382 L254,323 L260,323 L260,272 L254,272 L254,213 L260,213 L260,162 L254,162 L254,103 L260,103 L260,52 L254,52 Z"/>
+                                            <polygon class="w-cut" points="206.9,74.6 173.1,96 169.9,90.9 203.7,69.5"/><polygon class="w-cut" points="97,144.1 63.2,165.5 60,160.4 93.8,139"/>
+                                            <circle class="w-score" cx="174" cy="210" r="24"/><polygon class="w-score" points="166,218 176,196 184,204"/>
+                                            <path class="w-score" d="M44,244 L68,234 L92,244 L116,234 L116,290 L92,300 L68,290 L44,300 Z"/>
+                                            <path class="w-score" d="M142,356 C142,334 176,334 176,356 C176,373 159,394 159,394 C159,394 142,373 142,356 Z"/><circle class="w-score" cx="159" cy="356" r="6"/>
+                                        </svg>
+                                    </div>
+                                </div>
+                                <!-- Right side: hinges off the back's right edge and carries the front, which carries the screen deck -->
+                                <div class="kiosk-part is-right">
+                                    <div class="kiosk-face">
+                                        <svg class="p-solid" viewBox="0 0 260 440">
+                                            <path d="M3,40 C18,8 70,6 96,52 C120,94 152,118 202,130 C238,139 257,164 257,200 L257,440 L3,440 Z" fill="#E3DFD6" stroke="#C5C0B4" stroke-width="1.5"/>
+                                            <!-- end grain where the back's, front's and deck's tabs come through -->
+                                            <g fill="#6E533E">
+                                                <rect x="3" y="107" width="5" height="51"/><rect x="3" y="217" width="5" height="51"/><rect x="3" y="327" width="5" height="51"/>
+                                                <rect x="252" y="253" width="5" height="40"/><rect x="252" y="349" width="5" height="40"/>
+                                                <polygon points="53.1,74.6 86.9,96 90.1,90.9 56.3,69.5"/><polygon points="163,144.1 196.8,165.5 200,160.4 166.2,139"/>
+                                            </g>
+                                            <!-- painted icons, drawn as seen from outside -->
+                                            <g transform="translate(260,0) scale(-1,1)">
+                                                <polygon points="196,112 222,164 201,154 184,166" fill="none" stroke="#1C399C" stroke-width="5" stroke-linejoin="round"/>
+                                                <circle cx="92" cy="246" r="20" fill="none" stroke="#F0BE1E" stroke-width="6"/><line x1="107" y1="260" x2="124" y2="276" stroke="#F0BE1E" stroke-width="6" stroke-linecap="round"/>
+                                                <rect x="164" y="218" width="52" height="50" rx="6" fill="none" stroke="#1C399C" stroke-width="5"/><line x1="164" y1="234" x2="216" y2="234" stroke="#1C399C" stroke-width="5"/><circle cx="198" cy="252" r="6" fill="#F0BE1E"/>
+                                                <path d="M74,332 L74,360 M82,332 L82,360 M90,332 L90,360 M74,360 C74,368 90,368 90,360 M82,366 L82,394" fill="none" stroke="#1C399C" stroke-width="4.5" stroke-linecap="round"/>
+                                                <path d="M106,332 L106,394 M106,332 C116,336 116,362 106,366" fill="none" stroke="#F0BE1E" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                                <rect x="150" y="334" width="66" height="46" rx="5" fill="none" stroke="#F0BE1E" stroke-width="5"/><circle cx="170" cy="354" r="6" fill="#F0BE1E"/><line x1="188" y1="348" x2="206" y2="348" stroke="#F0BE1E" stroke-width="4"/><line x1="188" y1="360" x2="206" y2="360" stroke="#F0BE1E" stroke-width="4"/>
+                                            </g>
+                                        </svg>
+                                        <svg class="p-wire" viewBox="0 0 260 440">
+                                            <path class="w-fill" d="M6,40 C22,8 72,8 96,52 C120,94 152,118 200,130 C234,139 254,164 254,200 L254,205 L260,205 L260,245 L254,245 L254,301 L260,301 L260,341 L254,341 L254,397 L260,397 L260,437 L254,437 L254,440 L6,440 L6,433 L0,433 L0,382 L6,382 L6,323 L0,323 L0,272 L6,272 L6,213 L0,213 L0,162 L6,162 L6,103 L0,103 L0,52 L6,52 Z"/>
+                                            <path class="w-cut" d="M6,40 C22,8 72,8 96,52 C120,94 152,118 200,130 C234,139 254,164 254,200 L254,205 L260,205 L260,245 L254,245 L254,301 L260,301 L260,341 L254,341 L254,397 L260,397 L260,437 L254,437 L254,440 L6,440 L6,433 L0,433 L0,382 L6,382 L6,323 L0,323 L0,272 L6,272 L6,213 L0,213 L0,162 L6,162 L6,103 L0,103 L0,52 L6,52 Z"/>
+                                            <polygon class="w-cut" points="53.1,74.6 86.9,96 90.1,90.9 56.3,69.5"/><polygon class="w-cut" points="163,144.1 196.8,165.5 200,160.4 166.2,139"/>
+                                            <polygon class="w-score" points="64,112 38,164 59,154 76,166"/>
+                                            <circle class="w-score" cx="168" cy="246" r="20"/><line class="w-score" x1="153" y1="260" x2="136" y2="276"/>
+                                            <rect class="w-score" x="44" y="218" width="52" height="50" rx="6"/><line class="w-score" x1="44" y1="234" x2="96" y2="234"/>
+                                            <path class="w-score" d="M186,332 L186,360 M178,332 L178,360 M170,332 L170,360 M186,360 C186,368 170,368 170,360 M178,366 L178,394 M154,332 L154,394 M154,332 C144,336 144,362 154,366"/>
+                                            <rect class="w-score" x="44" y="334" width="66" height="46" rx="5"/><circle class="w-score" cx="90" cy="354" r="6"/><line class="w-score" x1="54" y1="348" x2="72" y2="348"/><line class="w-score" x1="54" y1="360" x2="72" y2="360"/>
+                                        </svg>
+                                    </div>
+                                    <div class="kiosk-part is-front">
+                                        <div class="kiosk-face">
+                                            <svg class="p-solid" viewBox="0 0 320 240">
+                                                <rect x="3" y="0" width="314" height="240" fill="#FAF8F3" stroke="#D0CCC1" stroke-width="1.5"/>
+                                                <g fill="#6E533E">
+                                                    <rect x="3" y="5" width="5" height="40"/><rect x="3" y="101" width="5" height="40"/><rect x="3" y="197" width="5" height="40"/>
+                                                    <rect x="312" y="5" width="5" height="40"/><rect x="312" y="101" width="5" height="40"/><rect x="312" y="197" width="5" height="40"/>
+                                                </g>
+                                                <rect x="108" y="32" width="104" height="62" rx="4" fill="rgba(0,0,0,0.16)"/>
+                                                <polygon points="160,118 128,180 192,180" fill="none" stroke="#FEDC4B" stroke-width="6" stroke-linejoin="round"/>
+                                                <path d="M160,128 L160,178 M144,148 C144,164 152,168 160,168 C168,168 176,164 176,148 M144,148 L139,155 M144,148 L149,155 M176,148 L171,155 M176,148 L181,155 M160,128 L154,138 M160,128 L166,138" fill="none" stroke="#1C399C" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+                                            </svg>
+                                            <svg class="p-wire" viewBox="0 0 320 240">
+                                                <path class="w-fill" d="M6,6 L56,6 L56,0 L110,0 L110,6 L210,6 L210,0 L264,0 L264,6 L314,6 L314,53 L320,53 L320,93 L314,93 L314,149 L320,149 L320,189 L314,189 L314,240 L6,240 L6,189 L0,189 L0,149 L6,149 L6,93 L0,93 L0,53 L6,53 Z"/>
+                                                <path class="w-cut" d="M6,6 L56,6 L56,0 L110,0 L110,6 L210,6 L210,0 L264,0 L264,6 L314,6 L314,53 L320,53 L320,93 L314,93 L314,149 L320,149 L320,189 L314,189 L314,240 L6,240 L6,189 L0,189 L0,149 L6,149 L6,93 L0,93 L0,53 L6,53 Z"/>
+                                                <rect class="w-cut" x="110" y="30" width="100" height="58" rx="2"/>
+                                                <polygon class="w-score" points="160,118 128,180 192,180"/>
+                                                <path class="w-score" d="M160,130 L160,176 M144,148 C144,164 152,168 160,168 C168,168 176,164 176,148"/>
+                                            </svg>
+                                        </div>
+                                        <div class="kiosk-part is-deck">
+                                            <div class="kiosk-face">
+                                                <svg class="p-solid" viewBox="0 0 320 299.4">
+                                                    <rect x="4" y="0" width="312" height="299.4" rx="2" fill="#183AA8" stroke="#102878" stroke-width="1.5"/>
+                                                    <!-- seen from outside (its back once folded), so drawn mirrored -->
+                                                    <g transform="translate(320,0) scale(-1,1)">
+                                                        <text x="160" y="29" text-anchor="middle" class="s-text" font-size="18.5" fill="#FEDC4B" letter-spacing="0.4">Explore   Reserve   Search</text>
+                                                        <rect x="34" y="44" width="252" height="218" rx="12" fill="#0E236B"/>
+                                                        <rect x="42" y="51" width="236" height="204" rx="9" fill="#14161B"/>
+                                                        <rect x="50" y="59" width="220" height="188" rx="5" fill="#F4F6FA"/>
+                                                        <rect x="50" y="59" width="220" height="24" rx="4" fill="#FFFFFF"/>
+                                                        <text x="60" y="75" class="s-text" font-size="10" fill="#2E4CC7">Price Portal</text>
+                                                        <text x="160" y="75" text-anchor="middle" class="s-text" font-size="9" fill="#333">Level 1 ▾</text>
+                                                        <path d="M251,68 L261,68 M251,72 L261,72 M251,76 L261,76" stroke="#444" stroke-width="1.4" stroke-linecap="round"/>
+                                                        <rect x="114" y="88" width="92" height="12" rx="6" fill="#FFFFFF" stroke="#DCE1EC" stroke-width="1"/>
+                                                        <polygon points="74,118 130,118 130,142 102,142 102,154 74,154" fill="#5D9CEC" stroke="#4A6B9C" stroke-width="1"/>
+                                                        <polygon points="134,114 196,114 206,154 166,154 166,174 134,174" fill="#E2E6EE" stroke="#8C96A8" stroke-width="1"/>
+                                                        <polygon points="122,176 168,176 168,224 122,224" fill="#4A89DC" stroke="#3568B0" stroke-width="1"/>
+                                                        <polygon points="74,186 120,176 120,226 82,232" fill="#E6E9F0" stroke="#8C96A8" stroke-width="1"/>
+                                                        <polygon points="172,162 238,162 246,218 172,218" fill="#E2E6EE" stroke="#8C96A8" stroke-width="1"/>
+                                                        <polygon points="208,142 238,142 242,160 208,160" fill="#5D9CEC" stroke="#4A6B9C" stroke-width="1"/>
+                                                    </g>
+                                                </svg>
+                                                <svg class="p-wire" viewBox="0 0 320 299.4">
+                                                    <path class="w-fill" d="M6,6 L52,6 L52,0 L106,0 L106,6 L214,6 L214,0 L268,0 L268,6 L314,6 L314,60 L320,60 L320,100 L314,100 L314,190 L320,190 L320,230 L314,230 L314,293.4 L202,293.4 L202,299.4 L118,299.4 L118,293.4 L6,293.4 L6,230 L0,230 L0,190 L6,190 L6,100 L0,100 L0,60 L6,60 Z"/>
+                                                    <path class="w-cut" d="M6,6 L52,6 L52,0 L106,0 L106,6 L214,6 L214,0 L268,0 L268,6 L314,6 L314,60 L320,60 L320,100 L314,100 L314,190 L320,190 L320,230 L314,230 L314,293.4 L202,293.4 L202,299.4 L118,299.4 L118,293.4 L6,293.4 L6,230 L0,230 L0,190 L6,190 L6,100 L0,100 L0,60 L6,60 Z"/>
+                                                    <rect class="w-cut" x="28" y="38" width="264" height="230" rx="4"/>
+                                                    <rect class="w-score" x="48" y="56" width="224" height="194" rx="6"/>
+                                                    <text x="160" y="27" text-anchor="middle" class="w-text" font-size="15">Explore · Reserve · Search</text>
+                                                </svg>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- ID card reader: slides onto the front as it closes -->
+                                <div class="kiosk-part is-reader">
+                                    <div class="kiosk-reader-body">
+                                        <div class="kiosk-face">
+                                            <svg class="p-solid" viewBox="0 0 120 76">
+                                                <rect x="0" y="0" width="120" height="76" rx="3" fill="#16181D" stroke="#2D313B" stroke-width="1.5"/>
+                                                <line x1="4" y1="38" x2="116" y2="38" stroke="#08090C" stroke-width="4"/>
+                                                <path d="M18,24 L44,24 L36,18 M102,24 L76,24 L84,18" fill="none" stroke="#E5E7EB" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                                <rect x="46" y="48" width="28" height="18" rx="2.5" fill="none" stroke="#E5E7EB" stroke-width="2"/><line x1="46" y1="54" x2="74" y2="54" stroke="#E5E7EB" stroke-width="2"/>
+                                            </svg>
+                                            <svg class="p-wire" viewBox="0 0 120 76">
+                                                <rect class="w-fill" x="2" y="2" width="116" height="72" rx="4"/>
+                                                <rect class="w-cut" x="2" y="2" width="116" height="72" rx="4"/>
+                                                <path class="w-score" d="M18,23 L44,23 L36,17 M102,23 L76,23 L84,17"/>
+                                                <rect class="w-cut" x="14" y="34" width="92" height="8" rx="1"/>
+                                                <rect class="w-score" x="44" y="49" width="32" height="17" rx="2"/>
+                                            </svg>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <p>2024</p>
+            </div>
+            <h1 class="work-header">Price Portal</h1>
+            <div class="tag-container">
+                <span class="pill-tag">USER RESEARCH</span>
+                <span class="pill-tag">FIELDWORK</span>
+                <span class="pill-tag">PHYSICAL PROTOTYPING</span>
+                <span class="pill-tag">LASER CUTTING</span>
+                <span class="pill-tag">USABILITY TESTING</span>
+            </div>
+            <dl class="project-details">
+                <div class="detail-item">
+                    <dt class="detail-label">Role</dt>
+                    <dd class="content-description">UX Researcher &amp; Physical Prototyper</dd>
+                </div>
+                <div class="detail-item">
+                    <dt class="detail-label">Duration</dt>
+                    <dd class="content-description">Oct - Dec 2024</dd>
+                </div>
+                <div class="detail-item">
+                    <dt class="detail-label">Tools</dt>
+                    <dd class="content-description">Inkscape · Laser Cutter · Figma</dd>
+                </div>
+                <div class="detail-item">
+                    <dt class="detail-label">Team</dt>
+                    <dd class="content-description">Team of 3 · UC San Diego (DSGN 100)</dd>
+                </div>
+                <div class="detail-item">
+                    <dt class="detail-label">Deliverables</dt>
+                    <dd class="content-description">Physical kiosk · Interactive demo · Research</dd>
+                </div>
+            </dl>
+        </div>
+
+        <!-- Overview -->
+        <div class="section-item" data-fade>
+            <h2 class="section-header">Overview</h2>
+            <dl class="case-tldr">
+                <div>
+                    <dt>Context</dt>
+                    <dd>Price Center is UC San Diego's main student union, spanning four floors of dining, study rooms, offices, and event spaces across East and West wings.</dd>
+                </div>
+                <div>
+                    <dt>Problem</dt>
+                    <dd>Students and visitors frequently get lost looking for upper-floor rooms and event spaces. Existing directories are static boards with small text placed away from main traffic.</dd>
+                </div>
+                <div>
+                    <dt>My role</dt>
+                    <dd>Our team of three shared user research, fieldwork, interviews, and usability testing. I designed and built the entire physical kiosk, from sketches to laser-cutting and assembly, while my teammates built the iPad interface running inside it.</dd>
+                </div>
+                <div>
+                    <dt>Solution</dt>
+                    <dd>Price Portal: a physical wayfinding kiosk with an embedded touchscreen map, QR codes for phone directions, exterior feature icons, and a UCSD ID card slot for reserving study rooms.</dd>
+                </div>
+                <div>
+                    <dt>Outcome</dt>
+                    <dd>Built and demoed a working physical-and-digital kiosk at the DSGN 100 Final Showcase, refining navigation from early wireframe confusion to smooth task completion on the final build.</dd>
+                </div>
+            </dl>
+            <figure class="case-figure">
+                <div class="case-stage">
+                    <div class="video-frame">
+                        <video src="/images/price-portal/01-demo.mp4" poster="/images/price-portal/01-demo.webp" width="540" height="960" data-autoplay muted loop playsinline preload="none" aria-label="Demo of the finished Price Portal physical kiosk with the interactive iPad directory: browsing floors, scanning a QR code for phone directions, viewing campus events, and reserving a study room with an ID swipe prompt."></video>
+                    </div>
+                </div>
+                <figcaption>The finished kiosk in action: interactive map, QR directions to mobile, events, and study room reservations.</figcaption>
+            </figure>
+        </div>
+
+        <!-- Problem & Research -->
+        <div class="section-item" data-fade>
+            <h2 class="section-header">The Problem &amp; Research</h2>
+            <p class="case-lede">Price Center is easy to use on the first floor and confusing everywhere else.</p>
+            <p class="section-content">Most students know the ground-floor food court, but upper-floor ballrooms, meeting rooms, and study spaces are spread across two connected buildings. To understand why people got lost, we combined competitive research on mall kiosks with on-site fieldwork and five stakeholder interviews at Price Center.</p>
+            <p class="section-content">Every person we interviewed had trouble navigating upper floors and event spaces and wanted a clearer map or directory. Four of five said QR codes or interactive tools would make finding rooms faster, while our look at shopping-mall kiosks showed that dense static maps and small text overwhelm visitors when phones are already the tool people walk around with.</p>
+            <figure class="case-figure">
+                <div class="case-stage">
+                    <img class="shot is-actual" src="/images/price-portal/02-static-directory.webp" alt="Price Center's existing static directory sign showing a long list of rooms in tiny print next to a multi-floor color-coded map" width="360" height="480" loading="lazy" decoding="async">
+                </div>
+                <figcaption>Price Center's existing static directory: small text, dense lists, and no way to take directions with you.</figcaption>
+            </figure>
+        </div>
+
+        <!-- Placement -->
+        <div class="section-item">
+            <h2 class="section-header">Where It Lives</h2>
+            <p class="case-lede">Beside the Price Center East staircase, right along the main walkway.</p>
+            <p class="section-content">During fieldwork, we noticed existing directories and event posters tucked near entrances and elevators got almost no attention. Placing Price Portal beside the central column off the main East staircase keeps it clear of stair traffic while staying visible from the East entrance and Level 2, steps away from dining, the elevators, and the walkway connecting Price Center East and West.</p>
+            <figure class="case-figure">
+                <div class="case-stage">
+                    <img class="shot is-wide" src="/images/price-portal/03-location.webp?v=3" alt="Wide view of the Price Center East atrium with a map pin placed beside the central column along the main walkway near the staircase" width="1400" height="540" loading="lazy" decoding="async">
+                </div>
+                <figcaption>Proposed location in the Price Center East atrium, beside the central column along the main walkway.</figcaption>
+            </figure>
+        </div>
+
+        <!-- Designing the Physical Kiosk -->
+        <div class="section-item">
+            <h2 class="section-header">Designing the Physical Kiosk</h2>
+            <p class="case-lede">A physical form that signals what the kiosk does before you touch the screen.</p>
+            <p class="section-content">The course brief required a physical chassis around an embedded tablet plus at least one physical interaction beyond the touchscreen. Because the kiosk would sit on a desk during the final showcase while people stood in front of it, I tilted the iPad bay deliberately: a flat screen forces users to crane their neck down, and a vertical screen forces them to crouch. I also added a curved crown so the logo stands out across a crowded room, and mounted a UCSD ID card slot on the front for room reservations.</p>
+            <figure class="case-figure">
+                <div class="case-stage">
+                    <img class="shot is-wide" src="/images/price-portal/04-sketches.webp" alt="Hand-drawn physical kiosk sketches showing early boxy and whimsical forms, internal iPad support angles, interlocking pieces, and card reader placement" width="1400" height="654" loading="lazy" decoding="async">
+                </div>
+                <figcaption>Early physical sketches working out the height, angled iPad support, interlocking panels, and card reader placement.</figcaption>
+            </figure>
+            <p class="section-content">Once the shape was settled, I translated every panel, joint, letter, and exterior icon into flat Inkscape vector files for the campus Makerspace laser cutter. Each side panel carries laser-cut icons (map, pin, compass, search, dining, calendar, and ID card) representing a core function of the kiosk at a glance.</p>
+            <figure class="case-figure">
+                <div class="case-stage">
+                    <img class="shot is-wide" src="/images/price-portal/05-inkscape.webp" alt="Flat Inkscape laser-cut vector layouts showing every slotted panel of the kiosk, the iPad bezel frames, the ID card slot pieces, the Price Portal logo, and exterior feature icons" width="1400" height="610" loading="lazy" decoding="async">
+                </div>
+                <figcaption>Flat Inkscape cut sheets for the slotted kiosk panels, layered iPad bezel, ID card reader, lettering, and exterior icons.</figcaption>
+            </figure>
+        </div>
+
+        <!-- Fabrication / Building With Scrap Wood -->
+        <div class="section-item">
+            <h2 class="section-header">Building With Scrap Wood</h2>
+            <p class="case-lede">The vector file looked simple. The real challenge was the material.</p>
+            <p class="section-content">Before committing full sheets of wood, I cut a scaled-down proof-of-concept model to verify that the interlocking slots, curved silhouette, and screen cutout fit together cleanly.</p>
+            <p class="section-content">Scaling up to full size introduced a constant physical constraint: we built entirely from scrap plywood in the Makerspace, and every piece had a different length, width, and thickness. Because every side connects with tab-and-slot joints, each slot had to match the exact thickness of the specific board it would hold.</p>
+            <dl class="case-specs">
+                <div>
+                    <dt>Calipers at the cutter</dt>
+                    <dd>Not every panel fit on a single sheet, so the kiosk was cut across several boards of different thicknesses. I measured each board with calipers, updated the slot widths in Inkscape on the fly, and cut.</dd>
+                </div>
+                <div>
+                    <dt>Material tolerance</dt>
+                    <dd>Even with calipers, plywood expands and shrinks, so identical numbers could still cut snug or loose. The laser cutter was not always consistent either, meaning some cuts failed to go all the way through.</dd>
+                </div>
+                <div>
+                    <dt>Tight resources</dt>
+                    <dd>Scrap wood was limited and restocked on no fixed schedule, while dozens of teams competed for both wood and laser time. A single bad cut could cost both the material and the time slot.</dd>
+                </div>
+            </dl>
+            <figure class="case-figure">
+                <div class="case-stage case-photos">
+                    <figure class="case-shot">
+                        <img class="shot is-actual" src="/images/price-portal/06-mini-prototype.webp" alt="Scaled-down laser-cut wooden proof-of-concept model of the Price Portal kiosk on a table" width="900" height="1200" loading="lazy" decoding="async">
+                        <figcaption>Scaled-down proof-of-concept</figcaption>
+                    </figure>
+                    <figure class="case-shot">
+                        <img class="shot is-actual" src="/images/price-portal/07-full-shell.webp" alt="Full-size raw laser-cut plywood shell assembled with interlocking tab joints before painting" width="900" height="1200" loading="lazy" decoding="async">
+                        <figcaption>Full-size plywood dry-fit</figcaption>
+                    </figure>
+                    <figure class="case-shot">
+                        <img class="shot is-actual" src="/images/price-portal/08-ipad-fit.webp" alt="Hand test-fitting the laser-cut wooden iPad bezel frame into the top opening of the kiosk" width="900" height="1200" loading="lazy" decoding="async">
+                        <figcaption>Test-fitting the iPad frame</figcaption>
+                    </figure>
+                </div>
+                <figcaption>From scaled proof-of-concept to full-size plywood assembly and iPad bezel fit check.</figcaption>
+            </figure>
+            <figure class="case-figure">
+                <div class="case-stage case-photos">
+                    <figure class="case-shot">
+                        <img class="shot is-actual" src="/images/price-portal/09-id-reader-raw.webp" alt="Unpainted laser-cut wooden ID card reader held in hand, showing the engraved swipe arrows and card slot" width="900" height="1200" loading="lazy" decoding="async">
+                        <figcaption>Laser-cut ID card reader</figcaption>
+                    </figure>
+                    <figure class="case-shot">
+                        <img class="shot is-actual" src="/images/price-portal/10-icons-raw.webp" alt="Raw laser-cut wooden icons including compass, map pin, magnifying glass, fork and knife, calendar, map, ID card, and trident logos" width="900" height="1200" loading="lazy" decoding="async">
+                        <figcaption>Exterior feature icons</figcaption>
+                    </figure>
+                    <figure class="case-shot">
+                        <img class="shot is-actual" src="/images/price-portal/11-panels-raw.webp" alt="Two curved wooden side panels laid flat with the laser-cut feature icons arranged on them next to the layered iPad bezel" width="900" height="1200" loading="lazy" decoding="async">
+                        <figcaption>Side panel layout before paint</figcaption>
+                    </figure>
+                </div>
+                <figcaption>The laser-cut ID card slot and exterior icons before painting and mounting.</figcaption>
+            </figure>
+        </div>
+
+        <!-- Finished Kiosk -->
+        <div class="section-item">
+            <h2 class="section-header">The Finished Kiosk</h2>
+            <p class="case-lede">White body for contrast, blue frame around the screen, and icons around the sides.</p>
+            <p class="section-content">I painted the shell white to stand out in a busy atrium and framed the iPad cutout in blue to pull attention straight to the screen, matching the color palette our team created. Inside the kiosk, the iPad prototype built by my teammates supports four flows: an interactive four-floor map with scannable QR codes for phone directions, alphabetical space categories, a 26-room reservation flow paired with the front ID card slot, and upcoming campus events.</p>
+            <figure class="case-figure">
+                <div class="case-stage case-photos">
+                    <figure class="case-shot">
+                        <img class="shot is-actual" src="/images/price-portal/12-kiosk-front.webp" alt="Front view of the finished painted Price Portal kiosk with the iPad displaying the interactive Level 1 map, blue screen bezel, and black ID card reader" width="1050" height="1400" loading="lazy" decoding="async">
+                        <figcaption>Front view with iPad</figcaption>
+                    </figure>
+                    <figure class="case-shot">
+                        <img class="shot is-actual" src="/images/price-portal/13-kiosk-angle.webp" alt="Three-quarter view of the finished Price Portal kiosk showing the angled iPad screen, ID card reader, and painted yellow-and-blue feature icons on the side panel" width="1050" height="1400" loading="lazy" decoding="async">
+                        <figcaption>Three-quarter view</figcaption>
+                    </figure>
+                    <figure class="case-shot">
+                        <img class="shot is-actual" src="/images/price-portal/14-kiosk-icons.webp" alt="Close-up of the painted left side of the kiosk showing the fork and knife, folded map, map pin, navigation arrow, and compass wooden icons" width="900" height="1200" loading="lazy" decoding="async">
+                        <figcaption>Painted exterior icons</figcaption>
+                    </figure>
+                </div>
+                <figcaption>The assembled kiosk with the embedded iPad, front ID card slot, and painted laser-cut signage.</figcaption>
+            </figure>
+        </div>
+
+        <!-- User Testing & Feedback -->
+        <div class="section-item">
+            <h2 class="section-header">User Testing &amp; Feedback</h2>
+            <p class="case-lede">Two rounds of testing plus a live showcase critique.</p>
+            <p class="section-content">We ran think-aloud usability tests across two stages with four participants. Each person walked through three core tasks:</p>
+            <div class="case-block">
+                <p class="case-kicker">Tasks</p>
+                <ol class="case-tasks">
+                    <li>Find directions to Ballroom East on Level 2 and scan the QR code for mobile directions.</li>
+                    <li>Reserve the Port of Long Beach study room and complete the ID card swipe step.</li>
+                    <li>Find the Triton Outfitters opening event and locate it on the map.</li>
+                </ol>
+            </div>
+            <div class="case-block">
+                <p class="case-kicker">What changed</p>
+                <div class="case-rounds">
+                    <div class="case-round-group">
+                        <p class="case-round-title">From early wireframes to final build</p>
+                        <dl class="case-round-steps">
+                            <div class="case-round-step">
+                                <dt>Early draft</dt>
+                                <dd>Testers flagged duplicate floor selectors (a top dropdown plus side L1 to L4 buttons) and unclear indicators of what on the map could be tapped.</dd>
+                            </div>
+                            <div class="case-round-step">
+                                <dt>Final build</dt>
+                                <dd>Removing the duplicate controls and clarifying interactive map spaces made all three tasks smooth, with testers scanning QR directions and navigating via the menu without getting stuck.</dd>
+                            </div>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+            <div class="case-block">
+                <p class="case-kicker">What I would change next</p>
+                <dl class="case-metrics">
+                    <div>
+                        <dt>ID card slot visibility</dt>
+                        <dd>Our instructor noted that when looking down at the angled screen, the front-mounted ID reader is easy to miss. Moving it onto the angled face beside the screen would keep it in the user's line of sight.</dd>
+                    </div>
+                    <div>
+                        <dt>Map labels</dt>
+                        <dd>Testers unfamiliar with Price Center wanted more room labels and landmarks directly on the map so they didn't have to guess what to tap.</dd>
+                    </div>
+                    <div>
+                        <dt>Reservation closure</dt>
+                        <dd>Instructor feedback flagged that the room reservation confirmation needed a clear exit button to signal completion.</dd>
+                    </div>
+                    <div>
+                        <dt>Surface finish</dt>
+                        <dd>I glued the kiosk together before painting because my main concern was structural integrity during the live review. Painting after assembly made clean coats hard to reach. Knowing now that the joints hold, I would paint every piece first and glue them together second.</dd>
+                    </div>
+                </dl>
+            </div>
+        </div>
+
+        <!-- Reflection -->
+        <div class="section-item">
+            <h2 class="section-header">What I Learned</h2>
+            <p class="case-lede">Physical prototyping forces you to design for ergonomics, sightlines, and real-world tolerances.</p>
+            <p class="section-content">Building the kiosk out of unpredictable scrap wood taught me to prototype small first, measure everything before cutting, and expect iteration at the machine. Just as important, watching someone look down at the screen and miss the front-mounted ID slot was a reminder that physical and digital ergonomics have to be tested together, not in isolation.</p>
+        </div>
+    </div>
+
+    <!-- Previous / Next Project -->
+    <nav class="project-pager" aria-label="More projects" data-fade>
+        <a href="/work/apple-sports-concept" class="pager-link pager-prev">
+            <span class="pager-label"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8"/></svg>Previous</span>
+            <span class="pager-title">Bringing Team Schedules and Results to Apple Sports</span>
+        </a>
+    </nav>
+
+    <!-- Footer -->
+    <div class="section-footer" data-fade>
+        <div class="footer-thanks">
+            <p>Thanks for stopping by!</p>
+        </div>
+        <div class="footer-details">
+            <div class="footer-nav-links">
+                <a href="/Norman-Lee-Resume.pdf" class="resume nav-content" target="_blank" rel="noopener">
+                    <!-- File outline -->
+                    <svg class="icon-outline" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M5.5 7a.5.5 0 0 0 0 1h5a.5.5 0 0 0 0-1zM5 9.5a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5m0 2a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 0 1h-2a.5.5 0 0 1-.5-.5"/>
+                        <path d="M9.5 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V4.5zm0 1v2A1.5 1.5 0 0 0 11 4.5h2V14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1z"/>
+                    </svg>
+                    <!-- File fill -->
+                    <svg class="icon-fill" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16">
+                        <path fill-rule="evenodd" d="M9.5 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V4.5zM5.5 7a.5.5 0 0 0 0 1h5a.5.5 0 0 0 0-1zM5 9.5a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5m0 2a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 0 1h-2a.5.5 0 0 1-.5-.5"/>
+                    </svg>
+                    <p>Resume</p>
+                </a>
+
+                <a href="https://www.linkedin.com/in/normanlee8" class="linkedin nav-content" target="_blank" rel="noopener noreferrer">
+                    <!-- LinkedIn outline -->
+                    <svg class="icon-outline" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="-143 145 512 512">
+                        <path d="M329,145h-432c-22.1,0-40,17.9-40,40v432c0,22.1,17.9,40,40,40h432c22.1,0,40-17.9,40-40V185C369,162.9,351.1,145,329,145z M339,617c0,5.5-4.5,10-10,10h-432c-5.5,0-10-4.5-10-10V185c0-5.5,4.5-10,10-10h432c5.5,0,10,4.5,10,10V617z"/>
+                        <rect x="-8.5" y="348.4" width="49.9" height="159.7"/>
+                        <path d="M177.7,346.9c-28.6,0-46.5,15.6-49.8,26.6v-25.1H71.8c0.7,13.3,0,159.7,0,159.7h56.1v-86.3c0-4.9-0.2-9.7,1.2-13.1 c3.8-9.6,12.1-19.6,27-19.6c19.5,0,28.3,14.8,28.3,36.4v82.6H241v-88.8C241,369.9,213.2,346.9,177.7,346.9z"/>
+                        <path d="M15.4,273c-18.4,0-30.5,11.9-30.5,27.7c0,15.5,11.7,27.7,29.8,27.7h0.4c18.8,0,30.5-12.3,30.4-27.7 C45.1,284.9,33.8,273,15.4,273z"/>
+                    </svg>
+                    <!-- LinkedIn fill -->
+                    <svg class="icon-fill" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="-143 145 512 512">
+                        <path d="M329,145h-432c-22.1,0-40,17.9-40,40v432c0,22.1,17.9,40,40,40h432c22.1,0,40-17.9,40-40V185C369,162.9,351.1,145,329,145z M41.4,508.1H-8.5V348.4h49.9V508.1z M15.1,328.4h-0.4c-18.1,0-29.8-12.2-29.8-27.7c0-15.8,12.1-27.7,30.5-27.7 c18.4,0,29.7,11.9,30.1,27.7C45.6,316.1,33.9,328.4,15.1,328.4z M241,508.1h-56.6v-82.6c0-21.6-8.8-36.4-28.3-36.4 c-14.9,0-23.2,10-27,19.6c-1.4,3.4-1.2,8.2-1.2,13.1v86.3H71.8c0,0,0.7-146.4,0-159.7h56.1v25.1c3.3-11,21.2-26.6,49.8-26.6 c35.5,0,63.3,23,63.3,72.4V508.1z"/>
+                    </svg>
+                    <p>LinkedIn</p>
+                </a>
+            </div>
+            <div class="footer-right">
+                <div class="email-location">
+                    <div id="copy-email" class="email nav-content" role="button" tabindex="0" aria-label="Copy email address, normanlee2002@gmail.com">
+                        <span class="email-icon">
+                            <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16">
+                                <path fill-rule="evenodd" d="M6.5 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM6.5 4a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1zM4.5 12h-2a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v1h-1V2a1 1 0 0 0-1-1h-7a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h2z"/>
+                            </svg>
+                            <svg class="icon-copy-fill" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16">
+                                <path d="M6.5 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM4.5 12h-2a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v1h-1V2a1 1 0 0 0-1-1h-7a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h2z"/>
+                            </svg>
+                            <svg class="email-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16">
+                                <path d="M12.736 3.97a.733.733 0 0 1 1.047 0c.286.289.29.756.01 1.05L7.88 12.01a.733.733 0 0 1-1.065.02L3.217 8.384a.757.757 0 0 1 0-1.06.733.733 0 0 1 1.047 0l3.052 3.093 5.4-6.425z"/>
+                            </svg>
+                            <span class="email-hint" aria-hidden="true"><span class="email-hint-text">Copy</span></span>
+                        </span>
+                        <p>normanlee2002@gmail.com</p>
+                    </div>
+                    <span class="visually-hidden" id="copy-email-status" role="status"></span>
+
+                    <div class="location nav-content">
+                        <p>San Francisco, CA</p>
+                    </div>
+
+                    <div class="location local-time nav-content" hidden>
+                        <p><span id="local-time"></span> PT</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="footer-name">
+            <div class="bigname">
+                <a href="/">
+                    <p>NORMANLEE</p>
+                </a>
+            </div>
+            <div class="made-by">
+                <p>Made by</p>
+            </div>
+            <div class="copyright">
+                <p>&copy; 2026 NORMAN LEE</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sections list and return-to-top (1280px+) -->
+    <aside class="page-toc" aria-label="On this page" data-fade>
+        <p class="toc-title">On this page</p>
+        <ul class="toc-list"></ul>
+    </aside>
+    <button type="button" class="toc-top" aria-label="Return to top">
+        <span class="toc-top-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+                <path fill-rule="evenodd" d="M7.646 4.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1-.708.708L8 5.707l-5.646 5.647a.5.5 0 0 1-.708-.708z"/>
+            </svg>
+        </span>
+        <span class="toc-top-label">Return to Top</span>
+    </button>
+
+    <!-- Page Navigation -->
+    <nav class="page-nav" aria-label="Page" data-fade>
+        <a href="/work/" class="page-nav-back" aria-label="Go back">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+                <path fill-rule="evenodd" d="M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8"/>
+            </svg>
+        </a>
+        <div class="page-nav-sections">
+            <!-- Filled by script.js -->
+            <div class="section-menu hidden" id="section-menu">
+                <div class="section-menu-inner">
+                    <p class="section-menu-title">On this page</p>
+                    <ul class="section-list"></ul>
+                </div>
+            </div>
+            <button type="button" class="section-toggle" aria-expanded="false" aria-controls="section-menu">
+                <span class="progress-ring" aria-hidden="true">
+                    <svg viewBox="0 0 36 36">
+                        <circle class="progress-track" cx="18" cy="18" r="15.9155"/>
+                        <circle class="progress-fill" cx="18" cy="18" r="15.9155"/>
+                    </svg>
+                    <span class="progress-percent">0%</span>
+                </span>
+                <span class="section-label">Scroll Down</span>
+                <svg class="section-chevron" xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+                    <path fill-rule="evenodd" d="M7.646 4.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1-.708.708L8 5.707l-5.646 5.647a.5.5 0 0 1-.708-.708z"/>
+                </svg>
+            </button>
+        </div>
+    </nav>
+
+</body>
+</html>
