@@ -131,12 +131,12 @@ if (!(window.CSS && CSS.supports('animation-timeline: scroll()'))) {
     });
 }
 
-// Work Dropdown: never runs past the header's right edge; long titles wrap instead
+// Work Dropdown: right-aligned under Work, never runs past the header's left edge; long titles wrap instead
 const projectMenu = document.querySelector('.project-menu');
 
 function fitProjectMenu() {
-    const contentRight = header.getBoundingClientRect().right - parseFloat(getComputedStyle(header).paddingRight);
-    const room = contentRight - projectMenu.getBoundingClientRect().left;
+    const contentLeft = header.getBoundingClientRect().left + parseFloat(getComputedStyle(header).paddingLeft);
+    const room = projectMenu.getBoundingClientRect().right - contentLeft;
     projectMenu.style.setProperty('--menu-room', `${Math.max(room, 0)}px`);
 }
 
@@ -935,7 +935,7 @@ document.querySelectorAll(".work-thumbnail .cover-screens").forEach((cover) => {
 
 // Price Portal cover: one still picture at rest (flat on hover devices, assembled on touch). Pointing at it mounts
 // the live GPU-composited 3D net for the fold and gentle cursor tilt, then returns to the still picture once settled
-const KIOSK_SETTLE = 1450; // ms for the unfolded parts to settle back onto the sheet (style.css: --kiosk-dur, 1.4s)
+const KIOSK_SETTLE = 900; // ms for the unfolded parts to settle back onto the sheet (style.css: --kiosk-dur, 0.85s)
 
 document.querySelectorAll(".work-thumbnail .cover-kiosk").forEach((cover) => {
     const thumb = cover.closest(".work-thumbnail");
