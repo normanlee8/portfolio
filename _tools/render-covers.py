@@ -27,6 +27,7 @@ HEIGHTS = (640, 960, 1320)  # pages ask for about 1.3x what they show, so each i
 # Each entry: (folder, selector, filename_prefix, extra_classes)
 COVERS = [
     ("apple-sports", ".cover-screens", "cover-poster", ()),
+    ("scores", ".cover-scores", "cover-poster", ()),
     ("price-portal", ".cover-kiosk", "cover-poster", ()),
     ("price-portal", ".cover-kiosk", "cover-poster-assembled", ("is-assembled",)),
 ]
@@ -54,7 +55,7 @@ body *:not(.render-target, .render-target *) { visibility: hidden !important; }
 }
 /* the background as a 16:9 cover draws it (the shape every cover has at rest), carried on past its sides */
 .render-target > .cover-screens,
-.render-target > .cover-wall,
+.render-target > .cover-scores,
 .render-target > .cover-kiosk { --bg-w: %.3fpx !important; border-radius: 0 !important; }
 """ % (CSS_W, CSS_H, CSS_H * 16 / 9)
 
@@ -68,16 +69,11 @@ PREPARE_JS = """
     const style = document.createElement("style");
     style.textContent = %s;
     document.head.append(style);
-    cover.classList.remove("is-warm", "is-still", "is-assembled", "is-flat");
+    cover.classList.remove("is-warm", "is-active", "is-assembled", "is-flat");
     extraClasses.forEach((cls) => cover.classList.add(cls));
     cover.classList.add("is-live");
     const imgs = [...cover.querySelectorAll("img:not(.cover-poster)")].filter((img) => !img.classList.contains(dark ? "is-light" : "is-dark"));
     imgs.forEach((img) => (img.loading = "eager"));
-    cover.querySelectorAll(".cover-wall-track").forEach((track) => {
-        const at = getComputedStyle(track).transform;
-        track.style.animation = "none";
-        track.style.transform = at;
-    });
     await Promise.all(imgs.map((img) => img.decode().catch(() => {})));
     await document.fonts.ready;
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));

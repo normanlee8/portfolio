@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scores - Norman Lee</title>
+    <meta name="description" content="Designing and building a decluttered, glanceable desktop scoreboard that brings multiple sports, live scores, and TV channels into one view without the noise of traditional sports sites.">
+    <link rel="canonical" href="https://normanmade.com/work/scores">
+    <!-- Link Previews -->
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="normanmade.com">
+    <meta property="og:title" content="Scores">
+    <meta property="og:description" content="Designing and building a decluttered, glanceable desktop scoreboard that brings multiple sports, live scores, and TV channels into one view without the noise of traditional sports sites.">
+    <meta property="og:url" content="https://normanmade.com/work/scores">
+    <meta property="og:image" content="https://normanmade.com/images/og-image.png?v=3">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Norman Lee, User Experience Designer. Make life easier. Design with empathy.">
+    <meta name="twitter:card" content="summary_large_image">
+    <!-- Icons -->
+    <link rel="icon" href="/favicon.ico?v=4" sizes="48x48">
+    <link rel="icon" href="/favicon.svg?v=4" type="image/svg+xml">
+    <link rel="icon" href="/icon-192.png?v=4" type="image/png" sizes="192x192">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
+    <!-- Load Theme -->
+    <script>
+        if (document.prerendering) {
+            document.documentElement.classList.add("prerendering");
+            document.addEventListener("prerenderingchange", () => document.documentElement.classList.remove("prerendering"), { once: true });
+        }
+        {
+            const savedTheme = localStorage.getItem("theme");
+            const systemPrefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+            if (savedTheme === "dark" || (!savedTheme && systemPrefersDark)) {
+                document.documentElement.classList.add("dark-theme");
+            }
+        }
+        try {
+            let gfx = localStorage.getItem("gfx");
+            if (!gfx) {
+                const gl = document.createElement("canvas").getContext("webgl", { failIfMajorPerformanceCaveat: true });
+                gfx = gl ? "ok" : "low";
+                if (gl) gl.getExtension("WEBGL_lose_context")?.loseContext();
+                localStorage.setItem("gfx", gfx);
+                sessionStorage.setItem("gfx-checked", "1");
+            }
+            if (gfx === "low" || gfx === "slow") document.documentElement.classList.add("low-gfx");
+        } catch (e) {}
+    </script>
+    <link rel="preload" href="/assets/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="/js/script.js" defer></script>
+    <script type="speculationrules">
+        {"prefetch": [{"where": {"and": [{"href_matches": "/*"}, {"not": {"href_matches": ["/prototypes/*", "/*.pdf", "/*.png", "/*.webp", "/*.mp4"]}}]}, "eagerness": "immediate"}],
+         "prerender": [{"where": {"and": [{"href_matches": "/*"}, {"not": {"href_matches": ["/prototypes/*", "/*.pdf", "/*.png", "/*.webp", "/*.mp4"]}}]}, "eagerness": "moderate"}]}
+    </script>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header perma-line">
+        <div class="name">
+            <a href="/"><span class="name-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0"/></svg></span>NORMANLEE</a>
+        </div>
+        <div class="nav-container">
+            <button class="theme-toggle-btn" aria-label="Change to dark mode" title="Change to dark mode">
+                <!-- Sun Icon -->
+                <svg class="sun-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M8 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6m0 1a4 4 0 1 0 0-8 4 4 0 0 0 0 8M8 0a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 0m0 13a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 13m8-5a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2a.5.5 0 0 1 .5.5M3 8a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2A.5.5 0 0 1 3 8m10.657-5.657a.5.5 0 0 1 0 .707l-1.414 1.415a.5.5 0 1 1-.707-.708l1.414-1.414a.5.5 0 0 1 .707 0m-9.193 9.193a.5.5 0 0 1 0 .707L3.05 13.657a.5.5 0 0 1-.707-.707l1.414-1.414a.5.5 0 0 1 .707 0m9.193 2.121a.5.5 0 0 1-.707 0l-1.414-1.414a.5.5 0 0 1 .707-.707l1.414 1.414a.5.5 0 0 1 0 .707M4.464 4.465a.5.5 0 0 1-.707 0L2.343 3.05a.5.5 0 1 1 .707-.707l1.414 1.414a.5.5 0 0 1 0 .708"/>
+                </svg>
+                <!-- Sun Icon Fill -->
+                <svg class="sun-icon-fill" xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M8 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M8 0a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 0m0 13a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 13m8-5a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2a.5.5 0 0 1 .5.5M3 8a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2A.5.5 0 0 1 3 8m10.657-5.657a.5.5 0 0 1 0 .707l-1.414 1.415a.5.5 0 1 1-.707-.708l1.414-1.414a.5.5 0 0 1 .707 0m-9.193 9.193a.5.5 0 0 1 0 .707L3.05 13.657a.5.5 0 0 1-.707-.707l1.414-1.414a.5.5 0 0 1 .707 0m9.193 2.121a.5.5 0 0 1-.707 0l-1.414-1.414a.5.5 0 0 1 .707-.707l1.414 1.414a.5.5 0 0 1 0 .707M4.464 4.465a.5.5 0 0 1-.707 0L2.343 3.05a.5.5 0 1 1 .707-.707l1.414 1.414a.5.5 0 0 1 0 .708"/>
+                </svg>
+                <!-- Moon Icon -->
+                <svg class="moon-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M6 .278a.77.77 0 0 1 .08.858 7.2 7.2 0 0 0-.878 3.46c0 4.021 3.278 7.277 7.318 7.277q.792-.001 1.533-.16a.79.79 0 0 1 .81.316.73.73 0 0 1-.031.893A8.35 8.35 0 0 1 8.344 16C3.734 16 0 12.286 0 7.71 0 4.266 2.114 1.312 5.124.06A.75.75 0 0 1 6 .278M4.858 1.311A7.27 7.27 0 0 0 1.025 7.71c0 4.02 3.279 7.276 7.319 7.276a7.32 7.32 0 0 0 5.205-2.162q-.506.063-1.029.063c-4.61 0-8.343-3.714-8.343-8.29 0-1.167.242-2.278.681-3.286"/>
+                </svg>
+                <!-- Moon Icon Fill -->
+                <svg class="moon-icon-fill" xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M6 .278a.77.77 0 0 1 .08.858 7.2 7.2 0 0 0-.878 3.46c0 4.021 3.278 7.277 7.318 7.277q.792-.001 1.533-.16a.79.79 0 0 1 .81.316.73.73 0 0 1-.031.893A8.35 8.35 0 0 1 8.344 16C3.734 16 0 12.286 0 7.71 0 4.266 2.114 1.312 5.124.06A.75.75 0 0 1 6 .278"/>
+                </svg>
+            </button>
+            <button class="hamburger-menu" aria-label="Toggle menu" aria-expanded="false">
+                <span class="hamburger-box" aria-hidden="true">
+                    <span class="bar bar-top"></span>
+                    <span class="bar bar-middle"></span>
+                    <span class="bar bar-bottom"></span>
+                </span>
+            </button>
+        </div>
+        <div class="expanded-menu hidden" id="menu">
+            <a href="/" class="menu-item">
+                <!-- Home outline -->
+                <svg class="icon-outline" xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M8.354 1.146a.5.5 0 0 0-.708 0l-6 6A.5.5 0 0 0 1.5 7.5v7a.5.5 0 0 0 .5.5h4.5a.5.5 0 0 0 .5-.5v-4h2v4a.5.5 0 0 0 .5.5H14a.5.5 0 0 0 .5-.5v-7a.5.5 0 0 0-.146-.354L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293zM2.5 14V7.707l5.5-5.5 5.5 5.5V14H10v-4a.5.5 0 0 0-.5-.5h-3a.5.5 0 0 0-.5.5v4z"/>
+                </svg>
+                <!-- Home fill -->
+                <svg class="icon-fill" xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M6.5 14.5v-3.505c0-.245.25-.495.5-.495h2c.25 0 .5.25.5.5v3.5a.5.5 0 0 0 .5.5h4a.5.5 0 0 0 .5-.5v-7a.5.5 0 0 0-.146-.354L13 5.793V2.5a.5.5 0 0 0-.5-.5h-1a.5.5 0 0 0-.5.5v1.293L8.354 1.146a.5.5 0 0 0-.708 0l-6 6A.5.5 0 0 0 1.5 7.5v7a.5.5 0 0 0 .5.5h4a.5.5 0 0 0 .5-.5"/>
+                </svg>
+                <span>Home</span>
+            </a>
+
+            <div class="nav-dropdown">
+                <a href="/work/" class="menu-item" aria-current="true">
+                    <!-- Briefcase outline -->
+                    <svg class="icon-outline" xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M6.5 1A1.5 1.5 0 0 0 5 2.5V3H1.5A1.5 1.5 0 0 0 0 4.5v8A1.5 1.5 0 0 0 1.5 14h13a1.5 1.5 0 0 0 1.5-1.5v-8A1.5 1.5 0 0 0 14.5 3H11v-.5A1.5 1.5 0 0 0 9.5 1zm0 1h3a.5.5 0 0 1 .5.5V3H6v-.5a.5.5 0 0 1 .5-.5m1.886 6.914L15 7.151V12.5a.5.5 0 0 1-.5.5h-13a.5.5 0 0 1-.5-.5V7.15l6.614 1.764a1.5 1.5 0 0 0 .772 0M1.5 4h13a.5.5 0 0 1 .5.5v1.616L8.129 7.948a.5.5 0 0 1-.258 0L1 6.116V4.5a.5.5 0 0 1 .5-.5"/>
+                    </svg>
+                    <!-- Briefcase fill -->
+                    <svg class="icon-fill" xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M6.5 1A1.5 1.5 0 0 0 5 2.5V3H1.5A1.5 1.5 0 0 0 0 4.5v1.384l7.614 2.03a1.5 1.5 0 0 0 .772 0L16 5.884V4.5A1.5 1.5 0 0 0 14.5 3H11v-.5A1.5 1.5 0 0 0 9.5 1zm0 1h3a.5.5 0 0 1 .5.5V3H6v-.5a.5.5 0 0 1 .5-.5"/>
+                        <path d="M0 12.5A1.5 1.5 0 0 0 1.5 14h13a1.5 1.5 0 0 0 1.5-1.5V6.85L8.129 8.947a.5.5 0 0 1-.258 0L0 6.85z"/>
+                    </svg>
+                    <span>Work</span>
+                </a>
+                <div class="project-menu">
+                    <div class="project-menu-panel">
+                        <a href="/work/apple-sports-concept" class="project-menu-item">Bringing Team Schedules and Results to Apple Sports</a>
+                        <a href="/work/scores" class="project-menu-item" aria-current="page">Scores</a>
+                        <a href="/work/price-portal" class="project-menu-item">Price Portal</a>
+                    </div>
+                </div>
+            </div>
+
+            <a href="/about" class="menu-item">
+                <!-- About Icon -->
+                <svg class="icon-outline" xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6m2-3a2 2 0 1 1-4 0 2 2 0 0 1 4 0m4 8c0 1-1 1-1 1H3s-1 0-1-1 1-4 6-4 6 3 6 4m-1-.004c-.001-.246-.154-.986-.832-1.664C11.516 10.68 10.289 10 8 10s-3.516.68-4.168 1.332c-.678.678-.83 1.418-.832 1.664z"/>
+                </svg>
+                <!-- About Fill -->
+                <svg class="icon-fill" xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M3 14s-1 0-1-1 1-4 6-4 6 3 6 4-1 1-1 1zm5-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6"/>
+                </svg>
+                <span>About</span>
+            </a>
+
+        </div>
+    </div>
+
+    <!-- Work -->
+    <div class="section-work">
+        <div class="work-card" data-fade>
+            <div class="work-thumbnail">
+                <div class="cover-scores" aria-hidden="true">
+                    <!-- the cover at rest, as one picture of itself; the live desktop board below is built only when pointed at (style.css) -->
+                    <img class="cover-poster is-light" src="/images/scores/cover-poster-light-960.webp" srcset="/images/scores/cover-poster-light-640.webp 1280w, /images/scores/cover-poster-light-960.webp 1920w, /images/scores/cover-poster-light-1320.webp 2640w" sizes="(max-width: 767px) calc(146vw - 47px), (max-width: 1023px) calc(146vw - 78px), min(88vw, 1290px)" alt="" width="2640" height="1320" loading="lazy" fetchpriority="high"><img class="cover-poster is-dark" src="/images/scores/cover-poster-dark-960.webp" srcset="/images/scores/cover-poster-dark-640.webp 1280w, /images/scores/cover-poster-dark-960.webp 1920w, /images/scores/cover-poster-dark-1320.webp 2640w" sizes="(max-width: 767px) calc(146vw - 47px), (max-width: 1023px) calc(146vw - 78px), min(88vw, 1290px)" alt="" width="2640" height="1320" loading="lazy" fetchpriority="high">
+                    <div class="scores-stage">
+                        <div class="scores-tilt">
+                            <div class="scores-win">
+                                <img src="/images/scores/cover-scores.webp" alt="" width="1800" height="1128" loading="lazy">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <p>2026</p>
+            </div>
+            <h1 class="work-header">Scores</h1>
+            <div class="tag-container">
+                <span class="pill-tag">PERSONAL PROJECT</span>
+                <span class="pill-tag">PRODUCT DESIGN</span>
+                <span class="pill-tag">INTERACTION DESIGN</span>
+                <span class="pill-tag">VISUAL DESIGN</span>
+                <span class="pill-tag">DESKTOP FIRST</span>
+                <span class="pill-tag">WEB APP</span>
+            </div>
+            <dl class="project-details">
+                <div class="detail-item">
+                    <dt class="detail-label">Role</dt>
+                    <dd class="content-description">Designer &amp; Builder</dd>
+                </div>
+                <div class="detail-item">
+                    <dt class="detail-label">Duration</dt>
+                    <dd class="content-description">Nov 2026 · 2 Days</dd>
+                </div>
+                <div class="detail-item">
+                    <dt class="detail-label">Tools</dt>
+                    <dd class="content-description">FigJam · Claude Code</dd>
+                </div>
+                <div class="detail-item">
+                    <dt class="detail-label">Team</dt>
+                    <dd class="content-description">Solo · Personal Project</dd>
+                </div>
+                <div class="detail-item">
+                    <dt class="detail-label">Deliverables</dt>
+                    <dd class="content-description">Live Web App</dd>
+                </div>
+            </dl>
+        </div>
+
+        <!-- Overview -->
+        <div class="section-item" data-fade>
+            <h2 class="section-header">Overview</h2>
+            <dl class="case-tldr">
+                <div>
+                    <dt>Context</dt>
+                    <dd>I had not found a sports website that showed scores the way I wanted without clutter getting in the way, so I built my own tailored to my personal preferences.</dd>
+                </div>
+                <div>
+                    <dt>Problem</dt>
+                    <dd>Checking scores on desktop meant either getting past cluttered layouts on sites like ESPN and Yahoo (stacked headers, highlight videos, news, and ads), or running separate Google searches for every league.</dd>
+                </div>
+                <div>
+                    <dt>Scope</dt>
+                    <dd>A personal, desktop-first scoreboard tailored to the leagues and details I check (NBA, NFL, MLB, college sports, and UFC), powered by ESPN's public scoreboard API and built to work at any screen size.</dd>
+                </div>
+                <div>
+                    <dt>Approach</dt>
+                    <dd>Since I was building this for my own daily use and wanted it up and running quickly, I sketched a brief and user stories in FigJam to clarify what belonged on a card, then moved straight into building and iterating live in the browser with Claude Code.</dd>
+                </div>
+                <div>
+                    <dt>Result</dt>
+                    <dd>Built a working live scoreboard in a few hours, then refined the navigation, filters, and card details across two days of real game-night use.</dd>
+                </div>
+            </dl>
+            <figure class="case-figure">
+                <div class="case-stage">
+                    <img class="shot is-wide" src="/images/scores/01-home-today.webp" alt="Scores on Today, Nov 28 showing a full-bleed 5-column grid across NBA, College Basketball, and College Football with live scores, spreads, TV channels, possession indicators, and dimmed final losers." width="1920" height="1080" loading="lazy" decoding="async">
+                </div>
+                <figcaption>The live desktop scoreboard on Today, Nov 28: NBA, College Basketball, and College Football in a scannable 5-column grid.</figcaption>
+            </figure>
+            <div class="case-actions">
+                <a href="https://scores.normanmade.com" class="case-button is-external" target="_blank" rel="noopener noreferrer">
+                    Visit Live Site<span class="visually-hidden"> (opens in a new tab)</span>
+                    <svg class="case-button-arrow" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M1.5 9h15M11 3.5 16.5 9 11 14.5"/></svg>
+                </a>
+            </div>
+        </div>
+
+        <!-- Problem -->
+        <div class="section-item" data-fade>
+            <h2 class="section-header">The Problem</h2>
+            <p class="case-lede">Desktop sports websites bury the scores in clutter, and Google Search is awkward to navigate.</p>
+            <p class="section-content">When I asked a few sports fans how they check scores on desktop, most pointed to websites like ESPN or Yahoo. Ads are only part of the issue: on ESPN's NBA scoreboard alone, there are three stacked headers, highlight videos, and news stories competing for the page. Other people might want those extras, but when I just want to glance at scores, all of it gets in the way.</p>
+            <p class="section-content">I used to avoid those sites by searching Google directly (like "nba scores"), which a few other people I spoke with also mentioned doing. Even that breaks down quickly: Google shows 6 games before a "See more" button jumps awkwardly to full browser width, and switching sports means typing a brand-new search for "nfl scores" or "ufc event." Rather than settling for either option, it was easier to build a scoreboard tailored to my preferences.</p>
+        </div>
+
+        <!-- Solution -->
+        <div class="section-item" data-fade>
+            <h2 class="section-header">The Solution</h2>
+            <p class="case-lede">A glanceable scoreboard and nothing else, with all of my leagues in one view.</p>
+            <p class="section-content">I designed Scores to answer the only questions I have at a glance: who is playing, what the score is, and where to watch, across multiple sports at once. Adding an <span class="case-em">All</span> view lets me check NBA, NFL, MLB, college sports, and UFC together without switching pages or losing context. It is a scoreboard and nothing else: no extra headers, no highlight videos, no news feeds, and no ads.</p>
+            <p class="section-content">I kept the scope narrow and single-layer: the game card is the whole experience. I chose a multi-column grid from the start because it is the quickest way to process an entire slate at a glance, using a dark blue gradient and translucent game cards so logos and white scores read cleanly.</p>
+            <figure class="case-figure">
+                <div class="case-stage">
+                    <img class="shot is-wide" src="/images/scores/02b-solution-full.webp" alt="Full desktop Scores board in the All view showing pinned Thunder at Bucks and Auburn at Alabama games in Favorites at the top, followed by NBA, College Basketball, and College Football game cards with live scores, TV channels, and possession indicators." width="1920" height="1049" loading="lazy" decoding="async">
+                </div>
+                <figcaption>The full scoreboard in the All view: pinned games in Favorites at the top, followed by NBA, College Basketball, and College Football with live scores, TV channels, and possession in one glanceable screen.</figcaption>
+            </figure>
+            <div class="case-in-out">
+                <div>
+                    <p class="case-in-out-label">In</p>
+                    <ul>
+                        <li>Team logos &amp; abbreviations</li>
+                        <li>Live score, period, and clock</li>
+                        <li>National TV network &amp; spread</li>
+                        <li>Team records &amp; college rankings</li>
+                        <li>Football possession &amp; down/distance</li>
+                        <li>Favorite star &amp; pinned games</li>
+                    </ul>
+                </div>
+                <div>
+                    <p class="case-in-out-label">Out (for now)</p>
+                    <ul>
+                        <li>Box scores</li>
+                        <li>Play-by-play logs</li>
+                        <li>Standings</li>
+                        <li>News &amp; recaps</li>
+                        <li>Local TV channels</li>
+                        <li>User accounts</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Simplifying the Header -->
+        <div class="section-item">
+            <h2 class="section-header">Simplifying the Header</h2>
+            <p class="case-lede">Early navigation grew to three stacked rows before I cut it down to one.</p>
+            <p class="section-content">The first working version stacked three separate header rows at the top of the page: a horizontal row of league tabs, a 7-day date strip with arrows, and a third row holding the Live filter, the current date, and a calendar button. Together, those three rows took up too much vertical space and pushed games down the screen. I first tried adding a collapse button to hide the top two rows, but that only covered up the clutter instead of solving it. Instead, I removed the league bar, date strip, and calendar icon completely, combining every control into one compact row that stays pinned while scrolling. Tapping the date opens the calendar, arrows on either side step through days (or scroll continuously when held), and a single league pill opens a vertical menu.</p>
+            <figure class="case-figure">
+                <div class="case-stage">
+                    <div class="compare-slider" data-compare-slider style="--split: 50%;">
+                        <img class="compare-img is-after" src="/images/scores/04b-header-after.webp" alt="Updated Scores desktop layout on Sunday, Nov 29 with one sticky header row, bringing another full row of games cleanly into view." width="1800" height="1012" loading="lazy" decoding="async" draggable="false">
+                        <img class="compare-img is-before" src="/images/scores/04a-header-before.webp" alt="Early Scores desktop layout on Sunday, Nov 29 with three stacked header rows pushing games down the screen." width="1800" height="1012" loading="lazy" decoding="async" draggable="false">
+                        <span class="compare-badge is-before" aria-hidden="true">Before · 3 rows</span>
+                        <span class="compare-badge is-after" aria-hidden="true">After · 1 row</span>
+                        <div class="compare-divider" aria-hidden="true">
+                            <span class="compare-handle">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M5.854 4.146a.5.5 0 0 1 0 .708L2.707 8l3.147 3.146a.5.5 0 0 1-.708.708l-3.5-3.5a.5.5 0 0 1 0-.708l3.5-3.5a.5.5 0 0 1 .708 0m4.292 0a.5.5 0 0 0 0 .708L13.293 8l-3.147 3.146a.5.5 0 0 0 .708.708l3.5-3.5a.5.5 0 0 0 0-.708l-3.5-3.5a.5.5 0 0 0-.708 0"/></svg>
+                            </span>
+                        </div>
+                        <input class="compare-range" type="range" min="0" max="100" value="50" step="0.5" aria-label="Compare 3-row header before and 1-row header after">
+                    </div>
+                </div>
+                <figcaption>Drag the slider to compare the same Sunday, Nov 29 slate before and after: collapsing three header rows into one brought another full row of games cleanly into view.</figcaption>
+            </figure>
+            <figure class="case-figure">
+                <div class="case-stage case-popovers">
+                    <figure class="case-shot">
+                        <img class="shot is-actual" src="/images/scores/05a-calendar.webp" alt="Month calendar picker popover opened by clicking Today, Nov 28, showing November 2026 with today highlighted in red and a Today reset button." width="580" height="788" loading="lazy" decoding="async">
+                        <figcaption>Date picker</figcaption>
+                    </figure>
+                    <figure class="case-shot">
+                        <img class="shot is-actual" src="/images/scores/05b-league-menu.webp" alt="Translucent vertical Leagues menu expanded from the All pill button, listing All, NBA, NFL, MLB, NCAAB, NCAAF, and UFC with a Settings gear at top right." width="580" height="788" loading="lazy" decoding="async">
+                        <figcaption>Leagues menu</figcaption>
+                    </figure>
+                    <figure class="case-shot">
+                        <img class="shot is-actual" src="/images/scores/05c-settings.webp" alt="Settings popover opened from the Leagues menu showing drag-to-reorder league toggles, drag-to-reorder favorite teams for Golden State Warriors and San Francisco 49ers, and an Add a team search box." width="780" height="788" loading="lazy" decoding="async">
+                        <figcaption>Settings</figcaption>
+                    </figure>
+                </div>
+                <figcaption>Everything tucked into that single row: tapping the date opens the calendar, the pill opens the vertical league switcher, and the gear opens drag-to-reorder settings.</figcaption>
+            </figure>
+        </div>
+
+        <!-- Live Interactions -->
+        <div class="section-item">
+            <h2 class="section-header">Filtering &amp; Pinning Games</h2>
+            <p class="case-lede">Small controls shaped around how I follow games.</p>
+            <dl class="case-specs">
+                <div>
+                    <dt>Live vs Close</dt>
+                    <dd><span class="case-em">Live</span> filters to all ongoing games. <span class="case-em">Close</span> narrows that further to late, tight finishes. A 2-point margin in the 1st quarter is far less exciting than the final minutes of the 4th, so games only appear once they reach crunch time and move in or out automatically as scores update.</dd>
+                </div>
+                <div>
+                    <dt>Tap-to-pin favorites</dt>
+                    <dd>On the <span class="case-em">All</span> page, tapping any card pins it straight into Favorites. Because there is no second-layer game page yet, making the whole card tappable was a deliberate temporary shortcut so I can track any games I find interesting and put the Favorites row to work even when my own teams are off. After trying slide, fade, and glow animations, I stripped it back to a clean instant move.</dd>
+                </div>
+            </dl>
+            <div class="case-block">
+                <p class="case-kicker">My personal Close criteria</p>
+                <p class="section-content">These rules are purely my own preference rather than an official stat. For example, the NBA defines a close game as within 5 points in the last 5 minutes, which I found too limiting, so I broadened it to 10 points in the last 6 minutes:</p>
+                <ul class="case-moments">
+                    <li>
+                        <p class="case-moment-label">NBA &amp; College Basketball</p>
+                        <p>Last 6 minutes of the 4th quarter (or OT), within 10 points.</p>
+                    </li>
+                    <li>
+                        <p class="case-moment-label">NFL &amp; College Football</p>
+                        <p>4th quarter within 10 points, tightening to 8 in the last 6 minutes.</p>
+                    </li>
+                    <li>
+                        <p class="case-moment-label">MLB</p>
+                        <p>7th inning or later, within 2 runs.</p>
+                    </li>
+                </ul>
+            </div>
+            <figure class="case-figure">
+                <div class="case-stage case-compare is-side-by-side">
+                    <div class="case-compare-item">
+                        <p class="case-compare-label">Live · All ongoing games</p>
+                        <img class="shot is-wide" src="/images/scores/06a-filter-live.webp" alt="Scores with the Live filter active on Today, Nov 28, showing only the three games currently in progress: Nets at Hornets in the 3rd quarter, plus two early college football games tied 0-0." width="960" height="610" loading="lazy" decoding="async">
+                    </div>
+                    <div class="case-compare-item is-after">
+                        <p class="case-compare-label">Close · Late finishes only</p>
+                        <img class="shot is-wide" src="/images/scores/06b-filter-close.webp" alt="Scores with the Close filter active on Today, Nov 28, isolating the Nets at Hornets game at 118-116 with 2.0 seconds left in the 4th quarter while filtering out earlier games." width="960" height="610" loading="lazy" decoding="async">
+                    </div>
+                </div>
+                <figcaption>Live shows all ongoing games across leagues, while Close surfaces only late, tight finishes like Nets at Hornets at 118-116 with 2.0 seconds left in the 4th quarter.</figcaption>
+            </figure>
+            <div class="case-block">
+                <p class="case-kicker">In real use</p>
+                <dl class="case-metrics">
+                    <div>
+                        <dt>Catching a comeback</dt>
+                        <dd>When the Spurs fell behind by 20, I turned the game off, checked back on the board later, saw it had turned close, and put it right back on.</dd>
+                    </div>
+                    <div>
+                        <dt>Surfacing random finishes</dt>
+                        <dd>The Close filter surfaced a tight finish between the Pelicans and Clippers, a matchup I normally would not have followed, purely because the score and clock made it worth tuning into.</dd>
+                    </div>
+                </dl>
+            </div>
+        </div>
+
+        <!-- Working at Any Screen Size -->
+        <div class="section-item">
+            <h2 class="section-header">Working at Any Screen Size</h2>
+            <p class="case-lede">Designed for desktop browsers first, while scaling cleanly down to any window width.</p>
+            <p class="section-content">Because people often keep a scoreboard snapped to a half-screen window or check from their phone, I designed the grid and single-row header to resize cleanly at every width: 5 columns on a full desktop screen, 2 compact columns down to a 500px browser window, and a single column on mobile without scroll jumps during live score updates.</p>
+            <figure class="case-figure">
+                <div class="case-stage case-responsive-trio">
+                    <img class="shot is-actual" src="/images/scores/07c-narrow-browser.webp" alt="Scores in a narrow 500px desktop browser window keeping the single-row header on one line and holding a compact 2-column grid of NBA, College Basketball, and College Football games." width="720" height="1155" loading="lazy" decoding="async">
+                    <div class="phone"><img src="/images/scores/07a-mobile-all.webp" alt="Scores on iPhone showing the single-row header with Live, Close, Today, Nov 28, and the All league button above live, upcoming, and final NBA games." width="786" height="1704" loading="lazy" decoding="async"></div>
+                    <div class="phone"><img src="/images/scores/07b-mobile-menu.webp" alt="Scores on iPhone with the translucent vertical Leagues menu expanded from the All button, showing All, NBA, NFL, MLB, NCAAB, NCAAF, UFC, and a Settings gear over softly blurred game cards." width="786" height="1704" loading="lazy" decoding="async"></div>
+                </div>
+                <figcaption>From a narrow 500px browser window holding two compact columns down to iPhone with the single-row header and translucent vertical league menu.</figcaption>
+            </figure>
+        </div>
+
+        <!-- Next Steps & Reflection -->
+        <div class="section-item">
+            <h2 class="section-header">Next Steps &amp; What I Learned</h2>
+            <p class="case-lede">It has only been live for a day. The real test is living with it.</p>
+            <p class="section-content">The main thing now is using it across more slates to see what holds up and what feels missing. Even on day one, I already keep it open throughout the day and lean heavily on the Live and Close filters.</p>
+            <ul class="case-moments">
+                <li>
+                    <p class="case-moment-label">For myself next</p>
+                    <p>Add a second layer for box scores, play-by-play, and standings so the main board stays minimal without locking out deeper details when clicking into a game.</p>
+                    <p>Move tap-to-pin to a small icon on the card once clicking a card opens the game view.</p>
+                </li>
+                <li>
+                    <p class="case-moment-label">If designed for other sports fans</p>
+                    <p>Run proper research and testing: interview sports fans to learn what they want, audit what existing sports sites do well and poorly, and test the full site (including whether people even want a Close filter).</p>
+                    <p>Replace my personal defaults with broader customization, including more leagues, configurable Close rules, and control over what appears on each card.</p>
+                </li>
+            </ul>
+            <p class="section-content">Unlike my Apple Sports concept, which I designed in Figma first, Scores skipped Figma completely. Going straight from a rough vision into live iteration with Claude Code showed how quickly an idea can turn into a working product when you make decisions directly against real data and your own daily habits.</p>
+        </div>
+    </div>
+
+    <!-- Previous / Next Project -->
+    <nav class="project-pager" aria-label="More projects" data-fade>
+        <a href="/work/apple-sports-concept" class="pager-link pager-prev">
+            <span class="pager-label"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8"/></svg>Previous</span>
+            <span class="pager-title">Bringing Team Schedules and Results to Apple Sports</span>
+        </a>
+        <a href="/work/price-portal" class="pager-link pager-next">
+            <span class="pager-label">Next<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8"/></svg></span>
+            <span class="pager-title">Price Portal</span>
+        </a>
+    </nav>
+
+    <!-- Footer -->
+    <div class="section-footer" data-fade>
+        <div class="footer-thanks">
+            <p>Thanks for stopping by!</p>
+        </div>
+        <div class="footer-details">
+            <div class="footer-nav-links">
+                <a href="/Norman-Lee-Resume.pdf" class="resume nav-content" target="_blank" rel="noopener">
+                    <!-- File outline -->
+                    <svg class="icon-outline" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M5.5 7a.5.5 0 0 0 0 1h5a.5.5 0 0 0 0-1zM5 9.5a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5m0 2a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 0 1h-2a.5.5 0 0 1-.5-.5"/>
+                        <path d="M9.5 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V4.5zm0 1v2A1.5 1.5 0 0 0 11 4.5h2V14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1z"/>
+                    </svg>
+                    <!-- File fill -->
+                    <svg class="icon-fill" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16">
+                        <path fill-rule="evenodd" d="M9.5 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V4.5zM5.5 7a.5.5 0 0 0 0 1h5a.5.5 0 0 0 0-1zM5 9.5a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5m0 2a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 0 1h-2a.5.5 0 0 1-.5-.5"/>
+                    </svg>
+                    <p>Resume</p>
+                </a>
+
+                <a href="https://www.linkedin.com/in/normanlee8" class="linkedin nav-content" target="_blank" rel="noopener noreferrer">
+                    <!-- LinkedIn outline -->
+                    <svg class="icon-outline" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="-143 145 512 512">
+                        <path d="M329,145h-432c-22.1,0-40,17.9-40,40v432c0,22.1,17.9,40,40,40h432c22.1,0,40-17.9,40-40V185C369,162.9,351.1,145,329,145z M339,617c0,5.5-4.5,10-10,10h-432c-5.5,0-10-4.5-10-10V185c0-5.5,4.5-10,10-10h432c5.5,0,10,4.5,10,10V617z"/>
+                        <rect x="-8.5" y="348.4" width="49.9" height="159.7"/>
+                        <path d="M177.7,346.9c-28.6,0-46.5,15.6-49.8,26.6v-25.1H71.8c0.7,13.3,0,159.7,0,159.7h56.1v-86.3c0-4.9-0.2-9.7,1.2-13.1 c3.8-9.6,12.1-19.6,27-19.6c19.5,0,28.3,14.8,28.3,36.4v82.6H241v-88.8C241,369.9,213.2,346.9,177.7,346.9z"/>
+                        <path d="M15.4,273c-18.4,0-30.5,11.9-30.5,27.7c0,15.5,11.7,27.7,29.8,27.7h0.4c18.8,0,30.5-12.3,30.4-27.7 C45.1,284.9,33.8,273,15.4,273z"/>
+                    </svg>
+                    <!-- LinkedIn fill -->
+                    <svg class="icon-fill" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="-143 145 512 512">
+                        <path d="M329,145h-432c-22.1,0-40,17.9-40,40v432c0,22.1,17.9,40,40,40h432c22.1,0,40-17.9,40-40V185C369,162.9,351.1,145,329,145z M41.4,508.1H-8.5V348.4h49.9V508.1z M15.1,328.4h-0.4c-18.1,0-29.8-12.2-29.8-27.7c0-15.8,12.1-27.7,30.5-27.7 c18.4,0,29.7,11.9,30.1,27.7C45.6,316.1,33.9,328.4,15.1,328.4z M241,508.1h-56.6v-82.6c0-21.6-8.8-36.4-28.3-36.4 c-14.9,0-23.2,10-27,19.6c-1.4,3.4-1.2,8.2-1.2,13.1v86.3H71.8c0,0,0.7-146.4,0-159.7h56.1v25.1c3.3-11,21.2-26.6,49.8-26.6 c35.5,0,63.3,23,63.3,72.4V508.1z"/>
+                    </svg>
+                    <p>LinkedIn</p>
+                </a>
+            </div>
+            <div class="footer-right">
+                <div class="email-location">
+                    <div id="copy-email" class="email nav-content" role="button" tabindex="0" aria-label="Copy email address, normanlee2002@gmail.com">
+                        <span class="email-icon">
+                            <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16">
+                                <path fill-rule="evenodd" d="M6.5 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM6.5 4a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1zM4.5 12h-2a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v1h-1V2a1 1 0 0 0-1-1h-7a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h2z"/>
+                            </svg>
+                            <svg class="icon-copy-fill" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16">
+                                <path d="M6.5 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM4.5 12h-2a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v1h-1V2a1 1 0 0 0-1-1h-7a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h2z"/>
+                            </svg>
+                            <svg class="email-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16">
+                                <path d="M12.736 3.97a.733.733 0 0 1 1.047 0c.286.289.29.756.01 1.05L7.88 12.01a.733.733 0 0 1-1.065.02L3.217 8.384a.757.757 0 0 1 0-1.06.733.733 0 0 1 1.047 0l3.052 3.093 5.4-6.425z"/>
+                            </svg>
+                            <span class="email-hint" aria-hidden="true"><span class="email-hint-text">Copy</span></span>
+                        </span>
+                        <p>normanlee2002@gmail.com</p>
+                    </div>
+                    <span class="visually-hidden" id="copy-email-status" role="status"></span>
+
+                    <div class="location nav-content">
+                        <p>San Francisco, CA</p>
+                    </div>
+
+                    <div class="location local-time nav-content" hidden>
+                        <p><span id="local-time"></span> PT</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="footer-name">
+            <div class="bigname">
+                <a href="/">
+                    <p>NORMANLEE</p>
+                </a>
+            </div>
+            <div class="made-by">
+                <p>Made by</p>
+            </div>
+            <div class="copyright">
+                <p>&copy; 2026 NORMAN LEE</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sections list and return-to-top (1280px+) -->
+    <aside class="page-toc" aria-label="On this page" data-fade>
+        <p class="toc-title">On this page</p>
+        <ul class="toc-list"></ul>
+    </aside>
+    <button type="button" class="toc-top" aria-label="Return to top">
+        <span class="toc-top-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+                <path fill-rule="evenodd" d="M7.646 4.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1-.708.708L8 5.707l-5.646 5.647a.5.5 0 0 1-.708-.708z"/>
+            </svg>
+        </span>
+        <span class="toc-top-label">Return to Top</span>
+    </button>
+
+    <!-- Page Navigation -->
+    <nav class="page-nav" aria-label="Page" data-fade>
+        <a href="/work/" class="page-nav-back" aria-label="Go back">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+                <path fill-rule="evenodd" d="M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8"/>
+            </svg>
+        </a>
+        <div class="page-nav-sections">
+            <!-- Filled by script.js -->
+            <div class="section-menu hidden" id="section-menu">
+                <div class="section-menu-inner">
+                    <p class="section-menu-title">On this page</p>
+                    <ul class="section-list"></ul>
+                </div>
+            </div>
+            <button type="button" class="section-toggle" aria-expanded="false" aria-controls="section-menu">
+                <span class="progress-ring" aria-hidden="true">
+                    <svg viewBox="0 0 36 36">
+                        <circle class="progress-track" cx="18" cy="18" r="15.9155"/>
+                        <circle class="progress-fill" cx="18" cy="18" r="15.9155"/>
+                    </svg>
+                    <span class="progress-percent">0%</span>
+                </span>
+                <span class="section-label">Scroll Down</span>
+                <svg class="section-chevron" xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+                    <path fill-rule="evenodd" d="M7.646 4.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1-.708.708L8 5.707l-5.646 5.647a.5.5 0 0 1-.708-.708z"/>
+                </svg>
+            </button>
+        </div>
+    </nav>
+
+</body>
+</html>

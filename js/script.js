@@ -359,8 +359,8 @@ applyTheme();
 function picturesForTheme(theme) {
     const imgs = [];
     const noHover = window.matchMedia("(hover: none)").matches;
-    document.querySelectorAll(".work-thumbnail :is(.cover-screens, .cover-wall, .cover-kiosk)").forEach((cover) => {
-        if (cover.matches(".is-live, .is-still")) imgs.push(...livePictures(cover, theme));
+    document.querySelectorAll(".work-thumbnail :is(.cover-screens, .cover-scores, .cover-kiosk)").forEach((cover) => {
+        if (cover.classList.contains("is-live")) imgs.push(...livePictures(cover, theme));
         if (cover.classList.contains("cover-kiosk")) {
             if (!noHover || cover.classList.contains("is-flat")) {
                 imgs.push(...cover.querySelectorAll(`img.cover-poster:not(.is-3d).is-${theme}`));
@@ -788,7 +788,7 @@ function watchCoverUse(zone, card, onStart, onEnd) {
 // Live pictures, fetched ahead once the page is idle (mouse-driven computers only; never with Save-Data on)
 function prefetchLiveCovers() {
     if (!coverPointer.matches || navigator.connection?.saveData) return;
-    document.querySelectorAll(".work-thumbnail :is(.cover-screens, .cover-wall)").forEach((cover) => fetchPictures(livePictures(cover)));
+    document.querySelectorAll(".work-thumbnail :is(.cover-screens, .cover-scores)").forEach((cover) => fetchPictures(livePictures(cover)));
 }
 
 window.addEventListener("load", () => {
@@ -1056,155 +1056,122 @@ document.querySelectorAll(".work-thumbnail .cover-kiosk").forEach((cover) => {
     }
 });
 
-// The portfolio cover's wall of sections: pointing at it (or at its slice on the Work page, or tabbing to its
-// project) eases the columns up to speed, and leaving eases them to a stop where they are, so the motion never
-// starts or stops with a jolt. Each column's own speed and direction come from style.css; this only scales them.
-// Once stopped (and no longer pointed at), the wall stays as it stopped, drawn as part of the page (is-still): each
-// column is fixed where it is and its animation let go, and they pick up from there next time.
-// With reduced motion on, the wall holds still (style.css) and is always drawn live, still
-const WALL_SPEED_UP = 1000; // ms from still to full speed
-const WALL_SLOW_DOWN = 700; // ms from full speed to still
-const WALL_SETTLE = 750; // ms for the wall to shrink back after being pointed at (style.css: 0.7s)
+// Scores cover: rests on a static WebP poster; pointing at it mounts the live desktop scoreboard window so the
+// odometer digits roll smoothly and the window gently tracks the pointer, then returns to the poster once settled
+const SCORES_SETTLE = 750; // ms for the odometer roll and lift to settle back (style.css: 0.62s)
 
-document.querySelectorAll(".work-thumbnail .cover-wall").forEach((wall) => {
-    const zone = coverZone(wall);
-    const card = wall.closest(".work-card") || zone;
-    const tracks = [...wall.querySelectorAll(".cover-wall-track")];
-    const stoppedAt = new Map(); // track -> its animation's time when the wall went still
-    let runs = [];
-    let level = 0; // 0 = still, 1 = full speed
-    let target = 0;
+document.querySelectorAll(".work-thumbnail .cover-scores").forEach((cover) => {
+    const thumb = cover.closest(".work-thumbnail");
+    const zone = coverZone(cover);
+    const card = cover.closest(".work-card") || thumb;
+    const tilt = cover.querySelector(".scores-tilt");
+    const win = cover.querySelector(".scores-win");
+    const target = { x: 0, y: 0 };
+    const current = { x: 0, y: 0 };
     let frame = 0;
     let lastTime = 0;
-    let stillTimer = 0;
-    let started = false; // the columns' animations have started; until then their speed is left alone
+    let restTimer = 0;
+    let thumbRect = null;
 
-    if (reduceMotion.matches) wall.classList.add("is-still");
+    const clearRect = () => (thumbRect = null);
+    window.addEventListener("resize", clearRect, { passive: true });
+    window.addEventListener("scroll", clearRect, { passive: true });
 
-    // the columns' animations, taken over from the stylesheet: running, but at no speed until pointed at,
-    // and picking up where they stopped. Their speed only starts changing once they've started (changing it before
-    // keeps them waiting to start, and they'd then jump in at full speed)
-    function takeOver() {
-        runs = [];
-        started = false;
-        if (reduceMotion.matches) return;
-        tracks.forEach((track) => {
-            track.style.transform = "";
-            const run = track.getAnimations()[0];
-            if (!run) return;
-            run.playbackRate = 0;
-            run.play();
-            if (stoppedAt.has(track)) run.currentTime = stoppedAt.get(track);
-            runs.push(run);
-        });
-        const these = runs;
-        Promise.all(these.map((run) => run.ready)).catch(() => {}).then(() => {
-            if (runs !== these) return; // gone still (or live again) meanwhile
-            started = true;
-            go(target);
-        });
+    function place() {
+        if (!tilt) return;
+        if (!current.x && !current.y) {
+            tilt.style.transform = "";
+            return;
+        }
+        const rx = (-current.y * 3.5).toFixed(2);
+        const ry = (current.x * 5.5).toFixed(2);
+        tilt.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
     }
 
-    // ease in and out: slow at both ends of the change, so speed builds and fades smoothly
-    const ease = (t) => t * t * (3 - 2 * t);
-
-    // Sets the columns' speed. Stopped, they're paused rather than left running at no speed: the browser can't hand
-    // an animation at no speed to the graphics card, so it moved each column itself on every frame, redrawing the wall's
-    // tiles and the thumbnail's ring each time, for as long as the wall stayed live (the switch to still waits for the
-    // scrolling to stop, so scrolling with the pointer just off the cover kept it that way). A column picking up again
-    // is played from where it paused, and its speed is only changed again once it has started (see takeOver)
-    function setRate(rate) {
-        runs.forEach((run) => {
-            if (rate === 0) {
-                if (run.playState !== "paused") run.pause();
-            } else if (run.playState === "paused") {
-                run.playbackRate = rate;
-                run.play();
-            } else if (!run.pending) {
-                run.playbackRate = rate;
-            }
-        });
+    function step(time) {
+        const dt = lastTime ? Math.min(time - lastTime, 50) : 16.7;
+        lastTime = time;
+        const k = 1 - Math.pow(1 - LEAN_EASE, dt / 16.7);
+        current.x += (target.x - current.x) * k;
+        current.y += (target.y - current.y) * k;
+        const settled = Math.abs(target.x - current.x) < 0.002 && Math.abs(target.y - current.y) < 0.002;
+        if (settled) {
+            current.x = target.x;
+            current.y = target.y;
+        }
+        place();
+        frame = settled ? 0 : requestAnimationFrame(step);
     }
 
-    function step(now) {
-        const dt = lastTime ? now - lastTime : 16;
-        lastTime = now;
-        const span = target > level ? WALL_SPEED_UP : WALL_SLOW_DOWN;
-        level = target > level ? Math.min(target, level + dt / span) : Math.max(target, level - dt / span);
-        setRate(ease(level));
-        frame = level === target ? 0 : requestAnimationFrame(step);
-    }
-
-    function go(to) {
-        target = to;
-        if (!runs.length || !started) return; // not live (or not started) yet: it heads for this speed once it is
+    function go() {
         if (!frame) {
             lastTime = 0;
             frame = requestAnimationFrame(step);
         }
     }
 
-    function start() {
-        clearTimeout(stillTimer);
-        if (wall.classList.contains("is-still")) {
-            // straight from still to live: the same picture, with its pictures already there
-            wall.classList.replace("is-still", "is-live");
-            takeOver();
-        } else {
-            bringToLife(wall, takeOver);
-        }
+    function mountLive() {
+        if (cover.classList.contains("is-live")) return;
+        cover.classList.add("is-warm");
+        if (win) getComputedStyle(win).transform; // lock resting state before enabling hover transitions
+        cover.classList.replace("is-warm", "is-live");
     }
 
-    // fix each column where it stopped and let the animations go
-    function settle() {
-        stillTimer = 0;
-        if (inUse(zone, card)) return;
-        if (frame || level) {
-            stillTimer = setTimeout(settle, 100);
+    function wake() {
+        clearTimeout(restTimer);
+        if (cover.classList.contains("is-live")) return;
+        bringToLife(cover);
+    }
+
+    function rest() {
+        restTimer = 0;
+        if (inUse(zone, card) || cover.classList.contains("is-active")) return;
+        if (frame || current.x || current.y) {
+            restTimer = setTimeout(rest, 200);
             return;
         }
-        stillTimer = whenScrollQuiet(() => {
-            if (inUse(zone, card) || !wall.classList.contains("is-live")) return;
-            if (!reduceMotion.matches && !runs.some((run) => run.currentTime > 0)) {
-                // never got going: its picture still matches, so back to that
-                wall.classList.remove("is-live");
-                runs = [];
-                return;
+        restTimer = whenScrollQuiet(() => {
+            if (!inUse(zone, card) && !cover.classList.contains("is-active")) {
+                cover.classList.remove("is-live", "is-warm");
             }
-            tracks.forEach((track) => {
-                const run = track.getAnimations()[0];
-                if (!run) return;
-                // where it is, as a share of its own length (style.css: up runs 0 to -50%, down -50% to 0), so it
-                // stays put however the cover is resized
-                const at = run.effect.getComputedTiming().progress || 0;
-                const y = run.animationName === "cover-wall-up" ? -50 * at : -50 + 50 * at;
-                track.style.transform = `translateY(${y.toFixed(5)}%)`;
-                stoppedAt.set(track, run.currentTime);
-            });
-            runs = [];
-            wall.classList.replace("is-live", "is-still");
         });
     }
 
-    watchCoverUse(zone, card, start, () => {
-        clearTimeout(stillTimer);
-        if (wall.classList.contains("is-warm")) {
-            wall.classList.remove("is-warm"); // left before it was ready
-            return;
-        }
-        stillTimer = setTimeout(settle, reduceMotion.matches ? 0 : WALL_SETTLE);
+    watchCoverUse(zone, card, wake, () => {
+        clearTimeout(restTimer);
+        restTimer = setTimeout(rest, reduceMotion.matches ? 0 : SCORES_SETTLE);
     });
 
-    zone.addEventListener("pointerenter", (e) => {
-        if (e.pointerType === "mouse") go(1);
+    thumb.addEventListener("pointerenter", (e) => {
+        if (e.pointerType === "mouse") thumbRect = thumb.getBoundingClientRect();
     });
-    zone.addEventListener("pointerleave", () => go(0));
-    card.addEventListener("focusin", () => {
-        if (card.querySelector(":focus-visible")) go(1);
+
+    thumb.addEventListener("pointermove", (e) => {
+        if (e.pointerType !== "mouse" || reduceMotion.matches || !cover.classList.contains("is-live")) return;
+        if (!thumbRect) thumbRect = thumb.getBoundingClientRect();
+        target.x = ((e.clientX - thumbRect.left) / thumbRect.width) * 2 - 1;
+        target.y = ((e.clientY - thumbRect.top) / thumbRect.height) * 2 - 1;
+        go();
     });
-    card.addEventListener("focusout", (e) => {
-        if (!card.contains(e.relatedTarget) && !zone.matches(":hover")) go(0);
+
+    thumb.addEventListener("pointerleave", () => {
+        thumbRect = null;
+        target.x = 0;
+        target.y = 0;
+        if (current.x || current.y) go();
     });
+
+    // On the case study hero (non-link div.work-thumbnail), tap toggles the live odometer roll
+    if (thumb.tagName !== "A") {
+        thumb.addEventListener("click", () => {
+            clearTimeout(restTimer);
+            mountLive();
+            const active = cover.classList.toggle("is-active");
+            if (!active && !inUse(zone, card)) {
+                restTimer = setTimeout(rest, reduceMotion.matches ? 0 : SCORES_SETTLE);
+            }
+        });
+    }
 });
 
 // About photos: drag one over another's spot and they swap right away (slots).
@@ -1702,7 +1669,7 @@ recordings.forEach((video) => {
 // The copy inside is fresh: a recording picks up where the small one was, and has its own controls.
 // When its card holds more than one item, a bar at the bottom steps through them (previous, "2 of 3", next),
 // as do Left / Right and, on touch screens, a sideways swipe. It stops at either end
-const zoomables = document.querySelectorAll(".case-stage > .phone, .case-stage > .video-frame, .case-stage > .shot.is-actual, .case-stage > .shot.is-wide, .case-shot > .shot.is-actual, .case-row-col > .shot.is-actual, .case-aside > .phone, .case-aside > .shot.is-actual");
+const zoomables = document.querySelectorAll(".case-stage > .phone, .case-stage > .video-frame, .case-stage > .shot.is-actual, .case-stage > .shot.is-wide, .case-compare-item > .shot.is-wide, .case-shot > .shot.is-actual, .case-row-col > .shot.is-actual, .case-aside > .phone, .case-aside > .shot.is-actual");
 
 if (zoomables.length && typeof HTMLDialogElement === "function") {
     const mediaDialog = document.createElement("dialog");
@@ -1931,6 +1898,54 @@ if (zoomables.length && typeof HTMLDialogElement === "function") {
         if (!mediaDialog.open && !busy) finishClose();
     });
 }
+
+// Interactive before/after comparison sliders (drag anywhere on the card, or use arrow keys)
+document.querySelectorAll("[data-compare-slider]").forEach((slider) => {
+    const range = slider.querySelector(".compare-range");
+    const beforeBadge = slider.querySelector(".compare-badge.is-before");
+    const afterBadge = slider.querySelector(".compare-badge.is-after");
+
+    const setSplit = (pct) => {
+        const clamped = Math.max(0, Math.min(100, pct));
+        slider.style.setProperty("--split", `${clamped}%`);
+        if (range) range.value = String(clamped);
+        if (beforeBadge) beforeBadge.classList.toggle("is-hidden", clamped < 28);
+        if (afterBadge) afterBadge.classList.toggle("is-hidden", clamped > 72);
+    };
+
+    const updateFromClientX = (clientX) => {
+        const rect = slider.getBoundingClientRect();
+        if (!rect.width) return;
+        setSplit(((clientX - rect.left) / rect.width) * 100);
+    };
+
+    let activePointer = null;
+    slider.addEventListener("pointerdown", (e) => {
+        if (e.button !== 0 && e.pointerType === "mouse") return;
+        activePointer = e.pointerId;
+        slider.setPointerCapture(e.pointerId);
+        slider.classList.add("is-dragging");
+        updateFromClientX(e.clientX);
+    });
+
+    slider.addEventListener("pointermove", (e) => {
+        if (e.pointerId !== activePointer) return;
+        updateFromClientX(e.clientX);
+    });
+
+    const endDrag = (e) => {
+        if (e.pointerId !== activePointer) return;
+        activePointer = null;
+        slider.classList.remove("is-dragging");
+    };
+    slider.addEventListener("pointerup", endDrag);
+    slider.addEventListener("pointercancel", endDrag);
+
+    if (range) {
+        range.addEventListener("input", () => setSplit(Number(range.value)));
+    }
+    setSplit(50);
+});
 
 // Run last, once the layout is final
 runScrollEffects(); // correct state if the page loads already scrolled

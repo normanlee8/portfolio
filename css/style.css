@@ -1241,276 +1241,114 @@ a.work-thumbnail:active {
     transition: none !important;
 }
 
-/* ===== Portfolio cover: the site, as a scrolling wall of its sections =====
-   Sections of the three pages (and real lines of this stylesheet and of script.js) as tiles of different sizes,
-   in columns on a plane tipped back and turned. Pointed at, each column scrolls at its own speed, the next one the
-   other way, and
-   never ends: its tiles repeat, and moving it by exactly half its length lands it where it began.
-   Light or dark with the site, pictures included. With reduced motion on, the wall holds still. Sized in cqh
-   (thumbnail height), so it keeps its size when a Work slice widens on hover */
-.cover-wall {
-    --bg-w: 100%; /* the width its background is drawn for: its own (_tools/render-covers.py draws its picture's for a 16:9 cover) */
-    --canvas: #DCDFE0;
-    --tile-edge: rgb(0 0 0 / 0.06);
-    --panel: #FFFFFF;
-    --panel-bar: #F0EFEC;
-    --panel-text: #2A2A28;
-    --panel-muted: #9A978F;
-    --panel-line: rgb(13 153 255 / 0.12);
-    --accent: #0D99FF;
-    --code-sel: #A626A4;
-    --code-kw: #A626A4;
-    --code-fn: #0F6CBD;
-    --code-prop: #0F6CBD;
-    --code-val: #B4461A;
-    --shadow: 43 42 39;
-    --s: 1;
+/* ===== Scores cover: real desktop scoreboard screenshot on studio backdrop =====
+   Shows the real scores-home.png desktop capture framed cleanly on a subtle light/dark studio surface, keeping the
+   year clear of the top-right league button. Sized in cqh (thumbnail height) so it keeps its shape inside Work
+   accordion slices. Gently lifts and tilts on hover/focus; rests on a pre-rendered WebP poster (below). */
+.cover-scores {
+    --bg-w: 100%;
+    --scores-bg:
+        radial-gradient(calc(0.76 * var(--bg-w)) 90% at 50% 48%, #EEF4FC, transparent 74%),
+        linear-gradient(160deg, #E2EBF8, #C9D8EE);
+    --scores-pool: rgb(0 84 196 / 0.16);
+    --scores-shadow: 18 32 64;
+    --scores-shadow-s: 0.85;
     position: absolute;
     inset: 0;
     z-index: -2;
     overflow: hidden;
     border-radius: inherit;
     container-type: size;
-    background: radial-gradient(calc(0.8 * var(--bg-w)) 90% at 50% 40%, #E9EBEB, var(--canvas));
+    contain: strict;
+    background: var(--scores-bg);
 }
 
-:root.dark-theme .cover-wall {
-    --canvas: #1A1A19;
-    --tile-edge: rgb(255 255 255 / 0.08);
-    --panel: #2C2C2A;
-    --panel-bar: #242422;
-    --panel-text: #ECEAE5;
-    --panel-muted: #85827B;
-    --panel-line: rgb(13 153 255 / 0.22);
-    --code-sel: #D7A6FF;
-    --code-kw: #D7A6FF;
-    --code-fn: #7CC4FF;
-    --code-prop: #7CC4FF;
-    --code-val: #FFB283;
-    --shadow: 0 0 0;
-    --s: 1.8;
-    background: radial-gradient(calc(0.8 * var(--bg-w)) 90% at 50% 40%, #262624, var(--canvas));
+:root.dark-theme .cover-scores {
+    --scores-bg:
+        radial-gradient(calc(0.76 * var(--bg-w)) 90% at 50% 48%, #1C2B46, transparent 74%),
+        linear-gradient(160deg, #131B2A, #090D16);
+    --scores-pool: rgb(0 108 240 / 0.28);
+    --scores-shadow: 0 0 0;
+    --scores-shadow-s: 1.3;
 }
 
-/* no photo here, so the year needs no shade behind it; on the light version it reads dark */
-.work-thumbnail:has(.cover-wall)::before {
-    content: none;
-}
-
-:root:not(.dark-theme) .work-thumbnail:has(.cover-wall) {
-    color: var(--text-primary);
-}
-
-/* the plane: the columns side by side, tipped back and turned around its middle. The columns run on past its top
-   and bottom; what shows is the stretch around the middle, which every column covers at every moment */
-.cover-wall-plane {
+.cover-scores::before {
+    content: "";
     position: absolute;
-    top: 50%;
     left: 50%;
-    display: flex;
-    align-items: flex-start;
-    gap: 4cqh;
-    height: 280cqh;
+    top: 52%;
+    width: 146cqh;
+    height: 94cqh;
     translate: -50% -50%;
-    /* tipped back 38deg and turned -24deg. Without perspective, tipping a flat plane back only squashes it by
-       cos(38deg), so this is written as that squash: the same picture as rotateX(38deg) rotateZ(-24deg), but a flat
-       (2D) transform, which browsers can draw as part of the page instead of on a 3D layer of its own */
-    transform: scaleY(0.788011) rotate(-24deg);
-    transition: scale 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    background: radial-gradient(closest-side, var(--scores-pool), transparent);
+    pointer-events: none;
 }
 
-/* live (pointed at): on its own layer, so it grows on hover without the browser redrawing every tile at the new size */
-.cover-wall.is-live .cover-wall-plane {
-    will-change: transform;
+.scores-stage {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    perspective: 180cqh;
 }
 
-.cover-wall-col {
-    flex: none;
-    width: var(--w);
+.scores-tilt {
+    transform-style: preserve-3d;
 }
 
-/* the column's tiles, repeated; it slides by half its length and starts again. Each column has its own speed
-   (--time, set on it): the middle one goes up, the two beside it go down, and the outer two stay put.
-   It holds still until the cover is pointed at (or its slice on the Work page, or its project is tabbed to):
-   script.js then eases it up to speed, and eases it to a stop where it is when the pointer leaves */
-.cover-wall-track {
-    display: flex;
-    flex-direction: column;
-    animation: cover-wall-down var(--time) linear infinite paused;
-}
-
-.cover-wall-col:nth-child(3) .cover-wall-track {
-    animation-name: cover-wall-up;
-}
-
-.cover-wall-col:first-child .cover-wall-track,
-.cover-wall-col:last-child .cover-wall-track {
-    animation: none;
-}
-
-/* pointed at, the wall also grows a little, toward the viewer (once it's live: see "Covers at rest" below) */
-.work-card:focus-within .cover-wall.is-live .cover-wall-plane {
-    scale: 1.06;
-}
-
-@media (hover: hover) {
-    .work-thumbnail:hover .cover-wall.is-live .cover-wall-plane,
-    .work-grid .work-card:hover .cover-wall.is-live .cover-wall-plane {
-        scale: 1.06;
-    }
-}
-
-@keyframes cover-wall-up {
-    from {
-        transform: translateY(0);
-    }
-
-    to {
-        transform: translateY(-50%);
-    }
-}
-
-@keyframes cover-wall-down {
-    from {
-        transform: translateY(-50%);
-    }
-
-    to {
-        transform: translateY(0);
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .cover-wall-track {
-        animation: none;
-        transform: translateY(-12%);
-    }
-
-    .cover-wall-plane {
-        transition: none;
-    }
-}
-
-/* a tile: a section of a page or an editor, with a hairline edge and a soft shadow. The space after it (a margin,
-   not a gap) keeps the two sets exactly the same length */
-.cover-wall-tile {
-    flex: none;
-    margin-bottom: 4cqh;
+.scores-win {
+    width: 128cqh;
+    aspect-ratio: 1800 / 1128;
+    border-radius: 2.2cqh;
     overflow: hidden;
-    border-radius: 0.8cqh;
-    /* one soft shadow, not a stack: the wall holds dozens of tiles, and wide layered shadows made drawing them
-       as the cover scrolled into view drop frames */
+    border: 1px solid rgb(255 255 255 / 0.2);
+    background-color: #06102D;
     box-shadow:
-        0 0 0 0.12cqh var(--tile-edge),
-        0 1.2cqh 3cqh rgb(var(--shadow) / calc(0.14 * var(--s)));
+        0 0 0 1px rgb(6 16 45 / 0.18),
+        0 1.4cqh 2.6cqh rgb(var(--scores-shadow) / calc(0.16 * var(--scores-shadow-s))),
+        0 4.2cqh 8cqh -1.6cqh rgb(var(--scores-shadow) / calc(0.32 * var(--scores-shadow-s)));
+    transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.work-thumbnail .cover-wall img {
+.work-thumbnail .cover-scores .scores-win > img {
     position: static;
     inset: auto;
     z-index: auto;
     display: block;
     width: 100%;
-    height: auto;
-    object-fit: fill;
+    height: 100%;
+    object-fit: cover;
     border-radius: 0;
 }
 
-/* the home page, whole, on a computer, a phone, and a tablet */
-.cover-wall-tile.is-desktop img {
-    aspect-ratio: 16 / 9;
+.cover-scores.is-live .scores-win {
+    will-change: transform;
 }
 
-/* the pictures in the site's current theme */
-.work-thumbnail .cover-wall .is-dark,
-:root.dark-theme .work-thumbnail .cover-wall .is-light {
-    display: none;
+.cover-scores.is-live.is-active .scores-win,
+.work-card:focus-within .cover-scores.is-live .scores-win {
+    transform: translateY(-1.8cqh) scale(1.024);
+    box-shadow:
+        0 0 0 1px rgb(6 16 45 / 0.22),
+        0 2.2cqh 3.8cqh rgb(var(--scores-shadow) / calc(0.18 * var(--scores-shadow-s))),
+        0 6.2cqh 11cqh -2cqh rgb(var(--scores-shadow) / calc(0.38 * var(--scores-shadow-s)));
 }
 
-:root.dark-theme .work-thumbnail .cover-wall .is-dark {
-    display: block;
+@media (hover: hover) {
+    .work-thumbnail:hover .cover-scores.is-live .scores-win,
+    .work-grid .work-card:hover .cover-scores.is-live .scores-win {
+        transform: translateY(-1.8cqh) scale(1.024);
+        box-shadow:
+            0 0 0 1px rgb(6 16 45 / 0.22),
+            0 2.2cqh 3.8cqh rgb(var(--scores-shadow) / calc(0.18 * var(--scores-shadow-s))),
+            0 6.2cqh 11cqh -2cqh rgb(var(--scores-shadow) / calc(0.38 * var(--scores-shadow-s)));
+    }
 }
 
-/* an editor tile: the file's tab, then its lines, numbered as in the file */
-.cover-wall-code {
-    background-color: var(--panel);
-    color: var(--panel-text);
-}
-
-.cover-wall-tab {
-    display: flex;
-    align-items: center;
-    gap: 0.8cqh;
-    padding: 1cqh 1.6cqh;
-    background-color: var(--panel-bar);
-    font-size: 1.35cqh;
-    font-weight: var(--weight-medium);
-    line-height: 1.2;
-}
-
-/* the file's color dot: blue for CSS, yellow for JavaScript */
-.cover-wall-tab::before {
-    content: "";
-    width: 0.9cqh;
-    height: 0.9cqh;
-    border-radius: 50%;
-    background-color: var(--accent);
-}
-
-.cover-wall-code.is-js .cover-wall-tab::before {
-    background-color: #E8B931;
-}
-
-.cover-wall-code pre {
-    margin: 0;
-    padding: 1.2cqh 0 1.4cqh;
-    overflow: hidden;
-    font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 1.25cqh;
-    line-height: 1.8;
-    white-space: pre;
-}
-
-.cover-wall-code pre > span {
-    display: block;
-}
-
-.cover-wall-code pre > .is-hot {
-    background-color: var(--panel-line);
-}
-
-/* the line number */
-.cover-wall-code pre i {
-    display: inline-block;
-    width: 3.2em;
-    padding-right: 1.2em;
-    color: var(--panel-muted);
-    font-style: normal;
-    text-align: right;
-}
-
-.cover-wall-code .t-sel {
-    color: var(--code-sel);
-}
-
-.cover-wall-code .t-kw {
-    color: var(--code-kw);
-}
-
-.cover-wall-code .t-fn {
-    color: var(--code-fn);
-}
-
-.cover-wall-code .t-prop {
-    color: var(--code-prop);
-}
-
-.cover-wall-code .t-val {
-    color: var(--code-val);
-}
-
-.cover-wall-code .t-mute {
-    color: var(--panel-muted);
+@media (prefers-reduced-motion: reduce) {
+    .scores-win {
+        transition: none;
+    }
 }
 
 /* ===== Apple Sports cover: a team page, taken apart =====
@@ -1579,11 +1417,13 @@ a.work-thumbnail:active {
 
 /* no photo here, so the year needs no shade behind it and sits quietly in secondary text color */
 .work-thumbnail:has(.cover-screens)::before,
+.work-thumbnail:has(.cover-scores)::before,
 .work-thumbnail:has(.cover-kiosk)::before {
     content: none;
 }
 
 .work-thumbnail:has(.cover-screens),
+.work-thumbnail:has(.cover-scores),
 .work-thumbnail:has(.cover-kiosk) {
     color: var(--text-secondary);
 }
@@ -2411,20 +2251,13 @@ div.work-thumbnail:has(.cover-kiosk) {
 }
 
 /* ===== Covers at rest: one still picture =====
-   Both covers are many pieces: the wall is dozens of tiles on a turned plane, the Apple Sports cover is three phones
-   with stacked sides, soft shadows and blurred parts. Drawn live, every one of those pieces is redrawn on every frame
-   as the page scrolls, which is what made scrolling past them drop frames (badly without a graphics card).
-   So at rest each cover is one picture of itself: rendered from the live cover by the browser (_tools/render-covers.py),
-   in each theme. It's wider than any thumbnail gets (twice as wide as it is tall) and fills the cover's height,
-   centered, like the live cover, so every thumbnail shows exactly the part the live cover would. Scrolling past it
-   costs no more than scrolling past a photo.
-   The live cover is built only when it's about to be used (script.js): pointing at the cover (or at its slice on the
-   Work page), or tabbing to its project,
-   lays it out hidden (is-warm) while its pictures load, then shows it in place of the still one (is-live) and only
-   then do the hover effects start, so they always start from rest. When they've settled, the Apple Sports cover goes
-   back to its picture; the wall, whose columns stop wherever they are, stays as it stopped (is-still), drawn as part
-   of the page, with no layers and nothing running */
-.work-thumbnail :is(.cover-screens, .cover-wall, .cover-kiosk) > img.cover-poster {
+   Each cover is built from many pieces (Apple Sports' layered phones, Scores' desktop scoreboard window, and
+   Price Portal's 3D folding net). Drawn live, those pieces would repaint on every scroll frame.
+   So at rest each cover is one pre-rendered picture of itself (_tools/render-covers.py), in each theme, twice as wide
+   as it is tall and centered like the live cover. Scrolling past it costs no more than scrolling past a photo.
+   The live cover is mounted only when pointed at, focused, or tapped (script.js): laid out hidden (is-warm) to lock its
+   starting state, then shown in place of the poster (is-live), and swapped back to its poster once settled */
+.work-thumbnail :is(.cover-screens, .cover-scores, .cover-kiosk) > img.cover-poster {
     position: absolute;
     inset: 0;
     z-index: auto;
@@ -2436,12 +2269,12 @@ div.work-thumbnail:has(.cover-kiosk) {
 }
 
 /* the picture in the site's current theme; the other downloads only once the theme switch is pointed at (script.js) */
-.work-thumbnail :is(.cover-screens, .cover-wall, .cover-kiosk) > img.cover-poster.is-dark,
-:root.dark-theme .work-thumbnail :is(.cover-screens, .cover-wall, .cover-kiosk) > img.cover-poster.is-light {
+.work-thumbnail :is(.cover-screens, .cover-scores, .cover-kiosk) > img.cover-poster.is-dark,
+:root.dark-theme .work-thumbnail :is(.cover-screens, .cover-scores, .cover-kiosk) > img.cover-poster.is-light {
     display: none;
 }
 
-:root.dark-theme .work-thumbnail :is(.cover-screens, .cover-wall, .cover-kiosk) > img.cover-poster.is-dark:not(.is-3d) {
+:root.dark-theme .work-thumbnail :is(.cover-screens, .cover-scores, .cover-kiosk) > img.cover-poster.is-dark:not(.is-3d) {
     display: block;
 }
 
@@ -2471,13 +2304,14 @@ div.work-thumbnail:has(.cover-kiosk) {
 
 /* at rest the live cover isn't built at all: nothing in it is laid out, downloaded or drawn */
 .cover-screens:not(.is-warm, .is-live) > .cover-floor,
-.cover-wall:not(.is-warm, .is-live, .is-still) > .cover-wall-plane,
+.cover-scores:not(.is-warm, .is-live) > .scores-stage,
 .cover-kiosk:not(.is-warm, .is-live) > .kiosk-viewport {
     display: none;
 }
 
 /* the pool of light and drafting grid are already baked into the resting poster */
 .cover-screens:not(.is-live)::before,
+.cover-scores:not(.is-live)::before,
 .cover-kiosk:not(.is-live)::before,
 .cover-kiosk:not(.is-live)::after {
     display: none;
@@ -2485,27 +2319,14 @@ div.work-thumbnail:has(.cover-kiosk) {
 
 /* warming up: laid out and loading, not drawn */
 .cover-screens.is-warm > .cover-floor,
-.cover-wall.is-warm > .cover-wall-plane,
+.cover-scores.is-warm > .scores-stage,
 .cover-kiosk.is-warm > .kiosk-viewport {
     visibility: hidden;
 }
 
-/* live (or still): the picture steps aside */
-.work-thumbnail :is(.cover-screens, .cover-wall, .cover-kiosk):is(.is-live, .is-still) > img.cover-poster {
+/* live: the resting poster steps aside */
+.work-thumbnail :is(.cover-screens, .cover-scores, .cover-kiosk).is-live > img.cover-poster {
     visibility: hidden;
-}
-
-/* still: the columns hold where they stopped (script.js writes each one's place), with no animation kept running */
-.cover-wall.is-still .cover-wall-track {
-    animation: none;
-}
-
-/* With reduced motion on, the wall rests at a different spot than its picture shows, so it's always drawn live,
-   still (script.js) */
-@media (prefers-reduced-motion: reduce) {
-    .work-thumbnail .cover-wall > img.cover-poster {
-        display: none !important;
-    }
 }
 
 .section-item {
@@ -2555,10 +2376,10 @@ div.work-thumbnail:has(.cover-kiosk) {
     border-top: 1px solid var(--line-faint);
 }
 
-/* 2-column borderless editorial grid for short metrics (Measuring Success): always 2x2 above mobile */
+/* 2-column borderless editorial grid for short metrics (Measuring Success): stacks into rows whenever columns get narrow */
 .case-metrics {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(16.5rem, 100%), 1fr));
     gap: var(--space-lg) var(--space-xl);
 }
 
@@ -2861,8 +2682,19 @@ html:has(.proto-dialog[open]) {
 /* moments of need */
 .case-moments {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
     gap: var(--space-sm);
+}
+
+/* two-card prose comparisons need wider lines so they stack into rows before feeling narrow */
+.case-moments:has(> li:nth-child(2):last-child) {
+    grid-template-columns: repeat(auto-fit, minmax(min(17.5rem, 100%), 1fr));
+}
+
+@media (max-width: 560px) {
+    .case-moments {
+        grid-template-columns: 1fr;
+    }
 }
 
 .case-moments li,
@@ -2932,7 +2764,7 @@ html:has(.proto-dialog[open]) {
 /* in / out */
 .case-in-out {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
     gap: var(--space-sm);
 }
 
@@ -3264,6 +3096,13 @@ html:has(.proto-dialog[open]) {
         0 32px 56px -16px rgb(0 0 0 / calc(0.28 * var(--object-shadow)));
 }
 
+.video-frame.is-wide {
+    flex: 1 1 100%;
+    max-width: 100%;
+    aspect-ratio: 16 / 10;
+    border-radius: 10px;
+}
+
 .video-frame.is-recording {
     z-index: 1;
 }
@@ -3500,6 +3339,183 @@ html:has(.proto-dialog[open]) {
     cursor: default;
 }
 
+.media-stage .video-frame.is-wide {
+    width: min(92vw, 1180px, 86svh * 16 / 10);
+    height: auto;
+}
+
+/* stacked before/after comparison inside one stage */
+.case-compare {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-md);
+}
+
+.case-compare-item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+}
+
+.case-compare-label {
+    font-size: var(--text-2xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    color: var(--text-primary);
+}
+
+.case-compare-item.is-after .case-compare-label {
+    color: var(--accent-color);
+}
+
+/* side-by-side comparison on desktop, stacked on mobile */
+.case-stage.case-compare.is-side-by-side {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-md);
+    align-items: start;
+}
+
+@media (max-width: 560px) {
+    .case-stage.case-compare.is-side-by-side {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* interactive overlapped before/after comparison slider */
+.compare-slider {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1800 / 1012;
+    border-radius: 8px;
+    overflow: hidden;
+    outline: 1px solid var(--line-faint);
+    outline-offset: -1px;
+    cursor: ew-resize;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: pan-y;
+}
+
+.compare-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    pointer-events: none;
+}
+
+.compare-img.is-before {
+    clip-path: inset(0 calc(100% - var(--split, 50%)) 0 0);
+}
+
+.compare-badge {
+    position: absolute;
+    bottom: 0.75rem;
+    z-index: 2;
+    padding: 0.3rem 0.7rem;
+    border-radius: 9999px;
+    background: rgb(255 255 255 / 0.95);
+    border: 1px solid rgb(0 0 0 / 0.1);
+    box-shadow: 0 2px 10px rgb(0 0 0 / 0.35);
+    font-size: var(--text-2xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    color: #0B192C;
+    pointer-events: none;
+    transition: opacity 0.18s ease;
+}
+
+.compare-badge.is-before {
+    left: 0.75rem;
+}
+
+.compare-badge.is-after {
+    right: 0.75rem;
+}
+
+.compare-badge.is-hidden {
+    opacity: 0;
+}
+
+.compare-divider {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--split, 50%);
+    z-index: 3;
+    width: 2px;
+    transform: translateX(-50%);
+    background: rgb(255 255 255 / 0.92);
+    box-shadow: 0 0 12px rgb(0 0 0 / 0.5);
+    pointer-events: none;
+}
+
+.compare-handle {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 2.35rem;
+    height: 2.35rem;
+    border-radius: 9999px;
+    background: rgb(255 255 255 / 0.96);
+    color: #0B192C;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow:
+        0 2px 10px rgb(0 0 0 / 0.38),
+        0 0 0 1px rgb(0 0 0 / 0.08);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.compare-slider.is-dragging .compare-handle,
+.compare-slider:has(.compare-range:focus-visible) .compare-handle {
+    transform: translate(-50%, -50%) scale(1.08);
+}
+
+.compare-slider:has(.compare-range:focus-visible) .compare-handle {
+    box-shadow:
+        0 0 0 3px var(--accent-color),
+        0 2px 10px rgb(0 0 0 / 0.38);
+}
+
+.compare-range {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+}
+
+@media (max-width: 560px) {
+    .compare-badge {
+        bottom: 0.5rem;
+        padding: 0.22rem 0.5rem;
+        font-size: 0.625rem;
+    }
+
+    .compare-badge.is-before {
+        left: 0.5rem;
+    }
+
+    .compare-badge.is-after {
+        right: 0.5rem;
+    }
+
+    .compare-handle {
+        width: 2rem;
+        height: 2rem;
+    }
+}
+
 /* bigger controls on the bigger phone */
 .media-stage .media-controls {
     gap: 10px;
@@ -3675,6 +3691,65 @@ img.shot {
     font-size: var(--text-xs);
     color: var(--text-secondary);
     text-align: center;
+}
+
+/* proportional uncropped row of UI popovers (all share the same natural height) */
+.case-stage.case-popovers {
+    display: grid;
+    grid-template-columns: 580fr 580fr 780fr;
+    gap: var(--space-md);
+    align-items: start;
+}
+
+.case-popovers .case-shot {
+    gap: var(--space-xs);
+}
+
+.case-popovers .case-shot > img.shot.is-actual {
+    width: 100%;
+    max-width: none;
+    aspect-ratio: auto;
+    height: auto;
+}
+
+@media (max-width: 36rem) {
+    .case-stage.case-popovers {
+        grid-template-columns: minmax(0, 1fr);
+        justify-items: center;
+    }
+
+    .case-popovers .case-shot {
+        width: min(20rem, 100%);
+    }
+}
+
+/* narrow browser window beside two mobile phone frames at matched height */
+.case-stage.case-responsive-trio > img.shot.is-actual {
+    flex: 623 1 0;
+    min-width: 0;
+    max-width: 17.1rem;
+    height: auto;
+}
+
+.case-stage.case-responsive-trio > .phone {
+    flex: 474 1 0;
+    min-width: 0;
+    max-width: 13rem;
+}
+
+@media (max-width: 34rem) {
+    .case-stage.case-responsive-trio {
+        flex-wrap: wrap;
+    }
+
+    .case-stage.case-responsive-trio > img.shot.is-actual {
+        flex: 0 1 16rem;
+    }
+
+    .case-stage.case-responsive-trio > .phone {
+        flex: 1 1 8rem;
+        max-width: 11rem;
+    }
 }
 
 /* labeled screenshots of other apps, sized by the figure's own width so they stay readable:
