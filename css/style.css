@@ -4937,6 +4937,25 @@ body:has(.page-nav) {
     gap: var(--space-sm);
 }
 
+.edu-link {
+    color: inherit;
+    text-decoration: none;
+}
+
+.edu-link:focus-visible {
+    color: var(--text-primary);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+@media (hover: hover) {
+    .edu-link:hover {
+        color: var(--text-primary);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+}
+
 .resume-last {
     padding-bottom: var(--space-md);
     border-bottom: 1px solid var(--line-color);
@@ -4961,12 +4980,17 @@ body:has(.page-nav) {
     color: var(--text-secondary);
 }
 
-/* Job duties: one item per line, with a small gap so long items that wrap still read as separate items */
+/* Job duties: one item per line, tighter gap so bullets inside one role read as a group */
 .fun-list,
 .duty-list {
     display: flex;
     flex-direction: column;
-    gap: var(--space-sm);
+    gap: var(--space-xs);
+}
+
+/* Extra breathing room before the next job in Experience without changing the gap under the section heading */
+.resume-content:has(.duty-list) + .resume-content {
+    margin-top: var(--space-md);
 }
 
 /* ===== About: skills as chips ===== */
@@ -5528,6 +5552,11 @@ body:has(.page-nav) {
     .resume-content:not(:has(.content-label)) {
         grid-column: 2;
         display: flex;
+    }
+
+    /* keep the next job's right-column duties aligned with its left-column title */
+    .resume-content:has(.duty-list) + .resume-content + .resume-content {
+        margin-top: var(--space-md);
     }
 
     /* a note under the label stays on the left, below it */
