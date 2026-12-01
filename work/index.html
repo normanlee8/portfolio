@@ -36,6 +36,9 @@
                 document.documentElement.classList.add("dark-theme");
             }
         }
+        // Safari (on Macs, iPhones and iPads, where every browser is Safari underneath) draws the kiosk's 3D panels in
+        // the wrong order, so there it's shown as a picture (style.css): known before the first frame
+        if (navigator.vendor === "Apple Computer, Inc.") document.documentElement.classList.add("flat-kiosk");
         // Drawing without a graphics card: the lighter look from the first frame (style.css). Found once, on the very
         // first visit, by trying to start WebGL in a mode that refuses to run on the processor alone, then remembered;
         // script.js checks again once a visit, and also watches for drawing that's slow despite a graphics card
@@ -62,9 +65,9 @@
          "prerender": [{"where": {"and": [{"href_matches": "/*"}, {"not": {"href_matches": ["/prototypes/*", "/*.pdf", "/*.png", "/*.webp", "/*.mp4"]}}]}, "eagerness": "moderate"}]}
     </script>
 </head>
-<body>
+<body class="work-cinema-page">
     <!-- Header -->
-    <div class="header perma-line">
+    <div class="header">
         <div class="name">
             <a href="/"><span class="name-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0"/></svg></span>NORMANLEE</a>
         </div>
@@ -145,82 +148,73 @@
         </div>
     </div>
 
-    <!-- Work -->
-    <h1 class="page-header" data-fade>What I've Made</h1>
-    <div class="section-work work-grid">
-        <div class="work-card" data-fade>
-            <a href="/work/apple-sports-concept" class="work-thumbnail" tabindex="-1" aria-hidden="true">
-                <div class="cover-screens" aria-hidden="true">
-                    <!-- the cover at rest, as one picture of itself; the live cover below is built only when pointed at (style.css) -->
-                    <img class="cover-poster is-light" src="/images/apple-sports/cover-poster-light-960.webp" srcset="/images/apple-sports/cover-poster-light-640.webp 1280w, /images/apple-sports/cover-poster-light-960.webp 1920w, /images/apple-sports/cover-poster-light-1320.webp 2640w" sizes="(max-width: 767px) calc(146vw - 47px), (max-width: 1023px) calc(146vw - 78px), min(65vw, 950px)" alt="" width="2640" height="1320" loading="lazy" fetchpriority="high"><img class="cover-poster is-dark" src="/images/apple-sports/cover-poster-dark-960.webp" srcset="/images/apple-sports/cover-poster-dark-640.webp 1280w, /images/apple-sports/cover-poster-dark-960.webp 1920w, /images/apple-sports/cover-poster-dark-1320.webp 2640w" sizes="(max-width: 767px) calc(146vw - 47px), (max-width: 1023px) calc(146vw - 78px), min(65vw, 950px)" alt="" width="2640" height="1320" loading="lazy" fetchpriority="high">
+    <!-- Work Cinema -->
+    <main class="work-cinema" id="work-cinema">
+        <h1 class="visually-hidden">Work</h1>
+
+        <!-- Full-viewport vertical slide track (1 scroll step per project) -->
+        <div class="cinema-track" id="cinema-track">
+            <section class="cinema-slide is-current" data-project="0">
+                <a href="/work/apple-sports-concept" class="cinema-stage-link" aria-label="View project: Bringing Team Schedules and Results to Apple Sports">
+                    <div class="work-thumbnail">
+                        <div class="cover-screens is-live" aria-hidden="true">
                     <div class="cover-floor">
-                        <span class="cover-phone"><img src="/images/apple-sports/cover-heat.webp?v=3" alt="" width="560" height="1214" loading="lazy"><i class="cover-key"></i><i class="cover-key is-flush"></i><i class="cover-port"></i></span>
+                        <span class="cover-phone"><img src="/images/apple-sports/cover-heat.webp?v=3" alt="" width="560" height="1214" loading="eager"><i class="cover-key"></i><i class="cover-key is-flush"></i><i class="cover-port"></i></span>
                         <span class="cover-phone">
-                            <img src="/images/apple-sports/cover-hero-base.webp?v=2" alt="" width="640" height="1387" loading="lazy">
+                            <img src="/images/apple-sports/cover-hero-base.webp?v=2" alt="" width="640" height="1387" loading="eager">
                             <!-- the shadows the lifted parts throw onto the spots they came from (style.css) -->
                             <i class="cover-shade is-list"></i><i class="cover-shade is-today"></i><i class="cover-shade is-logo"></i>
-                            <img class="cover-layer is-list" src="/images/apple-sports/cover-hero-list.webp?v=2" alt="" width="562" height="774" loading="lazy"><i class="cover-layer cover-rim is-list"></i>
-                            <img class="cover-layer is-today" src="/images/apple-sports/cover-hero-today.webp?v=2" alt="" width="562" height="111" loading="lazy"><i class="cover-layer cover-rim is-today"></i>
-                            <img class="cover-layer is-logo" src="/images/apple-sports/cover-hero-logo.webp?v=2" alt="" width="172" height="172" loading="lazy"><i class="cover-layer cover-rim is-logo"></i>
+                            <img class="cover-layer is-list" src="/images/apple-sports/cover-hero-list.webp?v=2" alt="" width="562" height="774" loading="eager"><i class="cover-layer cover-rim is-list"></i>
+                            <img class="cover-layer is-today" src="/images/apple-sports/cover-hero-today.webp?v=2" alt="" width="562" height="111" loading="eager"><i class="cover-layer cover-rim is-today"></i>
+                            <img class="cover-layer is-logo" src="/images/apple-sports/cover-hero-logo.webp?v=2" alt="" width="172" height="172" loading="eager"><i class="cover-layer cover-rim is-logo"></i>
                             <i class="cover-key"></i><i class="cover-key is-flush"></i><i class="cover-port"></i>
                         </span>
-                        <span class="cover-phone"><img src="/images/apple-sports/cover-scores.webp" alt="" width="560" height="1214" loading="lazy"><i class="cover-key"></i><i class="cover-key is-flush"></i><i class="cover-port"></i></span>
+                        <span class="cover-phone"><img src="/images/apple-sports/cover-scores.webp" alt="" width="560" height="1214" loading="eager"><i class="cover-key"></i><i class="cover-key is-flush"></i><i class="cover-port"></i></span>
                     </div>
                 </div>
-                <p>2026</p>
-                <span class="view-project" aria-hidden="true">View Details<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8"/></svg></span>
-            </a>
-            <h2 class="work-header">
-                <a href="/work/apple-sports-concept" class="work-link">Bringing Team Schedules and Results to Apple <span class="keep-together">Sports<span class="link-arrow" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8"/></svg></span></span></a>
-            </h2>
-            <p class="work-description">Designing a way to browse a team’s upcoming and past games in the app, keeping fans from switching platforms while preserving its simplicity</p>
-            <p class="work-title">Designer &amp; Researcher</p>
-            <div class="tag-container">
-                <span class="pill-tag">CONCEPT</span>
-                <span class="pill-tag">INTERACTION DESIGN</span>
-                <span class="pill-tag">VISUAL DESIGN</span>
-                <span class="pill-tag">COMPETITIVE ANALYSIS</span>
-                <span class="pill-tag">PROTOTYPING</span>
-                <span class="pill-tag">USER TESTING</span>
-                <span class="pill-tag">MOBILE</span>
-            </div>
-        </div>
-        <div class="work-card" data-fade>
-            <a href="/work/scoreboard" class="work-thumbnail" tabindex="-1" aria-hidden="true">
-                <div class="cover-scores" aria-hidden="true">
-                    <!-- the cover at rest, as one picture of itself; the live desktop board below is built only when pointed at (style.css) -->
-                    <img class="cover-poster is-light" src="/images/scores/cover-poster-light-960.webp" srcset="/images/scores/cover-poster-light-640.webp 1280w, /images/scores/cover-poster-light-960.webp 1920w, /images/scores/cover-poster-light-1320.webp 2640w" sizes="(max-width: 767px) calc(146vw - 47px), (max-width: 1023px) calc(146vw - 78px), min(65vw, 950px)" alt="" width="2640" height="1320" loading="lazy" fetchpriority="high"><img class="cover-poster is-dark" src="/images/scores/cover-poster-dark-960.webp" srcset="/images/scores/cover-poster-dark-640.webp 1280w, /images/scores/cover-poster-dark-960.webp 1920w, /images/scores/cover-poster-dark-1320.webp 2640w" sizes="(max-width: 767px) calc(146vw - 47px), (max-width: 1023px) calc(146vw - 78px), min(65vw, 950px)" alt="" width="2640" height="1320" loading="lazy" fetchpriority="high">
-                    <div class="scores-stage">
-                        <div class="scores-tilt">
-                            <div class="scores-win">
-                                <img src="/images/scores/cover-scores.webp" alt="" width="1800" height="1128" loading="lazy">
+                    </div>
+                </a>
+                <div class="cinema-scrim-bottom" aria-hidden="true"></div>
+                <div class="cinema-slide-ui">
+                    <div class="cinema-info">
+                        <p class="cinema-meta">iOS Concept &middot; Designer &amp; Researcher &middot; 2026</p>
+                        <h2 class="cinema-title"><a href="/work/apple-sports-concept">Bringing Team Schedules and Results to Apple Sports</a></h2>
+                        <p class="cinema-desc">Designing a way to browse a team’s upcoming and past games in the app, keeping fans from switching platforms while preserving its simplicity.</p>
+                        <a href="/work/apple-sports-concept" class="cinema-cta"><span>View Project</span><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8"/></svg></a>
+                    </div>
+                </div>
+            </section>
+            <section class="cinema-slide" data-project="1" aria-hidden="true">
+                <a href="/work/scoreboard" class="cinema-stage-link" tabindex="-1" aria-label="View project: Building a Glanceable Multi-Sport Scoreboard">
+                    <div class="work-thumbnail">
+                        <div class="cover-scores is-live" aria-hidden="true">
+                            <div class="scores-stage">
+                                <div class="scores-tilt">
+                                    <div class="scores-win">
+                                        <img src="/images/scores/cover-scores.webp?v=2" alt="" width="3456" height="2166" loading="eager">
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
+                </a>
+                <div class="cinema-scrim-bottom" aria-hidden="true"></div>
+                <div class="cinema-slide-ui">
+                    <div class="cinema-info">
+                        <p class="cinema-meta">Live Web App &middot; Designer &amp; Builder &middot; 2026</p>
+                        <h2 class="cinema-title"><a href="/work/scoreboard" tabindex="-1">Building a Glanceable Multi-Sport Scoreboard</a></h2>
+                        <p class="cinema-desc">Designing and building a decluttered, glanceable desktop scoreboard that brings multiple sports, live scores, and TV channels into one view without the noise of traditional sports sites.</p>
+                        <a href="/work/scoreboard" class="cinema-cta" tabindex="-1"><span>View Project</span><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8"/></svg></a>
+                    </div>
                 </div>
-                <p>2026</p>
-                <span class="view-project" aria-hidden="true">View Details<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8"/></svg></span>
-            </a>
-            <h2 class="work-header">
-                <a href="/work/scoreboard" class="work-link">Building a Glanceable Multi-Sport <span class="keep-together">Scoreboard<span class="link-arrow" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8"/></svg></span></span></a>
-            </h2>
-            <p class="work-description">Designing and building a decluttered, glanceable desktop scoreboard that brings multiple sports, live scores, and TV channels into one view without the noise of traditional sports sites</p>
-            <p class="work-title">Designer &amp; Builder</p>
-            <div class="tag-container">
-                <span class="pill-tag">PERSONAL PROJECT</span>
-                <span class="pill-tag">PRODUCT DESIGN</span>
-                <span class="pill-tag">INTERACTION DESIGN</span>
-                <span class="pill-tag">VISUAL DESIGN</span>
-                <span class="pill-tag">DESKTOP FIRST</span>
-                <span class="pill-tag">WEB APP</span>
-            </div>
-        </div>
-        <div class="work-card" data-fade>
-            <a href="/work/price-portal" class="work-thumbnail" tabindex="-1" aria-hidden="true">
-                <div class="cover-kiosk" aria-hidden="true">
-                    <!-- the cover at rest, as one picture of itself; the live 3D net below is built only when pointed at (style.css) -->
-                    <img class="cover-poster is-light" src="/images/price-portal/cover-poster-light-960.webp" srcset="/images/price-portal/cover-poster-light-640.webp 1280w, /images/price-portal/cover-poster-light-960.webp 1920w, /images/price-portal/cover-poster-light-1320.webp 2640w" sizes="(max-width: 767px) calc(146vw - 47px), (max-width: 1023px) calc(146vw - 78px), min(65vw, 950px)" alt="" width="2640" height="1320" loading="lazy" fetchpriority="high"><img class="cover-poster is-dark" src="/images/price-portal/cover-poster-dark-960.webp" srcset="/images/price-portal/cover-poster-dark-640.webp 1280w, /images/price-portal/cover-poster-dark-960.webp 1920w, /images/price-portal/cover-poster-dark-1320.webp 2640w" sizes="(max-width: 767px) calc(146vw - 47px), (max-width: 1023px) calc(146vw - 78px), min(65vw, 950px)" alt="" width="2640" height="1320" loading="lazy" fetchpriority="high"><img class="cover-poster is-3d is-light" src="/images/price-portal/cover-poster-assembled-light-960.webp" srcset="/images/price-portal/cover-poster-assembled-light-640.webp 1280w, /images/price-portal/cover-poster-assembled-light-960.webp 1920w, /images/price-portal/cover-poster-assembled-light-1320.webp 2640w" sizes="(max-width: 767px) calc(146vw - 47px), (max-width: 1023px) calc(146vw - 78px), min(65vw, 950px)" alt="" width="2640" height="1320" loading="lazy" fetchpriority="high"><img class="cover-poster is-3d is-dark" src="/images/price-portal/cover-poster-assembled-dark-960.webp" srcset="/images/price-portal/cover-poster-assembled-dark-640.webp 1280w, /images/price-portal/cover-poster-assembled-dark-960.webp 1920w, /images/price-portal/cover-poster-assembled-dark-1320.webp 2640w" sizes="(max-width: 767px) calc(146vw - 47px), (max-width: 1023px) calc(146vw - 78px), min(65vw, 950px)" alt="" width="2640" height="1320" loading="lazy" fetchpriority="high">
+            </section>
+            <section class="cinema-slide" data-project="2" aria-hidden="true">
+                <a href="/work/price-portal" class="cinema-stage-link" tabindex="-1" aria-label="View project: Creating an Interactive Wayfinding Kiosk for Price Center">
+                    <div class="work-thumbnail">
+                        <div class="cover-kiosk is-live is-flat" aria-hidden="true">
                     <div class="kiosk-viewport">
+                        <!-- Safari draws the 3D kiosk wrong, so it shows this picture of it instead (style.css) -->
+                        <img class="kiosk-still is-light" src="/images/price-portal/kiosk-still-light-1000.webp" srcset="/images/price-portal/kiosk-still-light-1000.webp 881w, /images/price-portal/kiosk-still-light-2000.webp 1761w" sizes="(max-width: 520px) 48vh, (max-width: 900px) 58vh, 64vh" alt="" width="1761" height="2000" loading="lazy"><img class="kiosk-still is-dark" src="/images/price-portal/kiosk-still-dark-1000.webp" srcset="/images/price-portal/kiosk-still-dark-1000.webp 881w, /images/price-portal/kiosk-still-dark-2000.webp 1761w" sizes="(max-width: 520px) 48vh, (max-width: 900px) 58vh, 64vh" alt="" width="1761" height="2000" loading="lazy">
                         <div class="kiosk-turntable">
                             <div class="kiosk-rig">
                                 <span class="kiosk-floor-shadow"></span>
@@ -374,103 +368,48 @@
                         </div>
                     </div>
                 </div>
-                <p>2024</p>
-                <span class="view-project" aria-hidden="true">View Details<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8"/></svg></span>
-            </a>
-            <h2 class="work-header">
-                <a href="/work/price-portal" class="work-link">Creating an Interactive Wayfinding Kiosk for Price <span class="keep-together">Center<span class="link-arrow" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8"/></svg></span></span></a>
-            </h2>
-            <p class="work-description">Designing and laser-cutting an interactive wayfinding kiosk for UC San Diego's Price Center, pairing a custom wooden kiosk and ID card reader with an iPad directory</p>
-            <p class="work-title">UX Researcher &amp; Physical Prototyper</p>
-            <div class="tag-container">
-                <span class="pill-tag">USER RESEARCH</span>
-                <span class="pill-tag">FIELDWORK</span>
-                <span class="pill-tag">PHYSICAL PROTOTYPING</span>
-                <span class="pill-tag">LASER CUTTING</span>
-                <span class="pill-tag">USABILITY TESTING</span>
-            </div>
-        </div>
-    </div>
-
-    <!-- Footer -->
-    <div class="section-footer" data-fade>
-        <div class="footer-thanks">
-            <p>Thanks for stopping by!</p>
-        </div>
-        <div class="footer-details">
-            <div class="footer-nav-links">
-                <a href="/Norman-Lee-Resume.pdf" class="resume nav-content" target="_blank" rel="noopener">
-                    <!-- File outline -->
-                    <svg class="icon-outline" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16">
-                        <path d="M5.5 7a.5.5 0 0 0 0 1h5a.5.5 0 0 0 0-1zM5 9.5a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5m0 2a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 0 1h-2a.5.5 0 0 1-.5-.5"/>
-                        <path d="M9.5 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V4.5zm0 1v2A1.5 1.5 0 0 0 11 4.5h2V14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1z"/>
-                    </svg>
-                    <!-- File fill -->
-                    <svg class="icon-fill" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16">
-                        <path fill-rule="evenodd" d="M9.5 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V4.5zM5.5 7a.5.5 0 0 0 0 1h5a.5.5 0 0 0 0-1zM5 9.5a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5m0 2a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 0 1h-2a.5.5 0 0 1-.5-.5"/>
-                    </svg>
-                    <p>Resume</p>
-                </a>
-
-                <a href="https://www.linkedin.com/in/normanlee8" class="linkedin nav-content" target="_blank" rel="noopener noreferrer">
-                    <!-- LinkedIn outline -->
-                    <svg class="icon-outline" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="-143 145 512 512">
-                        <path d="M329,145h-432c-22.1,0-40,17.9-40,40v432c0,22.1,17.9,40,40,40h432c22.1,0,40-17.9,40-40V185C369,162.9,351.1,145,329,145z M339,617c0,5.5-4.5,10-10,10h-432c-5.5,0-10-4.5-10-10V185c0-5.5,4.5-10,10-10h432c5.5,0,10,4.5,10,10V617z"/>
-                        <rect x="-8.5" y="348.4" width="49.9" height="159.7"/>
-                        <path d="M177.7,346.9c-28.6,0-46.5,15.6-49.8,26.6v-25.1H71.8c0.7,13.3,0,159.7,0,159.7h56.1v-86.3c0-4.9-0.2-9.7,1.2-13.1 c3.8-9.6,12.1-19.6,27-19.6c19.5,0,28.3,14.8,28.3,36.4v82.6H241v-88.8C241,369.9,213.2,346.9,177.7,346.9z"/>
-                        <path d="M15.4,273c-18.4,0-30.5,11.9-30.5,27.7c0,15.5,11.7,27.7,29.8,27.7h0.4c18.8,0,30.5-12.3,30.4-27.7 C45.1,284.9,33.8,273,15.4,273z"/>
-                    </svg>
-                    <!-- LinkedIn fill -->
-                    <svg class="icon-fill" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="-143 145 512 512">
-                        <path d="M329,145h-432c-22.1,0-40,17.9-40,40v432c0,22.1,17.9,40,40,40h432c22.1,0,40-17.9,40-40V185C369,162.9,351.1,145,329,145z M41.4,508.1H-8.5V348.4h49.9V508.1z M15.1,328.4h-0.4c-18.1,0-29.8-12.2-29.8-27.7c0-15.8,12.1-27.7,30.5-27.7 c18.4,0,29.7,11.9,30.1,27.7C45.6,316.1,33.9,328.4,15.1,328.4z M241,508.1h-56.6v-82.6c0-21.6-8.8-36.4-28.3-36.4 c-14.9,0-23.2,10-27,19.6c-1.4,3.4-1.2,8.2-1.2,13.1v86.3H71.8c0,0,0.7-146.4,0-159.7h56.1v25.1c3.3-11,21.2-26.6,49.8-26.6 c35.5,0,63.3,23,63.3,72.4V508.1z"/>
-                    </svg>
-                    <p>LinkedIn</p>
-                </a>
-            </div>
-            <div class="footer-right">
-                <div class="email-location">
-                    <div id="copy-email" class="email nav-content" role="button" tabindex="0" aria-label="Copy email address, normanlee2002@gmail.com">
-                        <!-- Copy icon: fills on hover, with "Copy" beside it; after a click it swaps to a green check, then back (style.css) -->
-                        <span class="email-icon">
-                            <svg class="icon-copy" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16">
-                                <path fill-rule="evenodd" d="M6.5 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM6.5 4a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1zM4.5 12h-2a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v1h-1V2a1 1 0 0 0-1-1h-7a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h2z"/>
-                            </svg>
-                            <svg class="icon-copy-fill" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16">
-                                <path d="M6.5 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM4.5 12h-2a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v1h-1V2a1 1 0 0 0-1-1h-7a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h2z"/>
-                            </svg>
-                            <svg class="email-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16">
-                                <path d="M12.736 3.97a.733.733 0 0 1 1.047 0c.286.289.29.756.01 1.05L7.88 12.01a.733.733 0 0 1-1.065.02L3.217 8.384a.757.757 0 0 1 0-1.06.733.733 0 0 1 1.047 0l3.052 3.093 5.4-6.425z"/>
-                            </svg>
-                            <span class="email-hint" aria-hidden="true"><span class="email-hint-text">Copy</span></span>
-                        </span>
-                        <p>normanlee2002@gmail.com</p>
                     </div>
-                    <span class="visually-hidden" id="copy-email-status" role="status"></span>
-
-                    <div class="location nav-content">
-                        <p>San Francisco, CA</p>
-                    </div>
-
-                    <div class="location local-time nav-content" hidden>
-                        <p><span id="local-time"></span> PT</p>
+                </a>
+                <div class="cinema-scrim-bottom" aria-hidden="true"></div>
+                <div class="cinema-slide-ui">
+                    <div class="cinema-info">
+                        <p class="cinema-meta">Physical + iPad &middot; UX Researcher &amp; Physical Prototyper &middot; 2024</p>
+                        <h2 class="cinema-title"><a href="/work/price-portal" tabindex="-1">Creating an Interactive Wayfinding Kiosk for Price Center</a></h2>
+                        <p class="cinema-desc">Designing and laser-cutting an interactive wayfinding kiosk for UC San Diego's Price Center, pairing a custom wooden kiosk and ID card reader with an iPad directory.</p>
+                        <a href="/work/price-portal" class="cinema-cta" tabindex="-1"><span>View Project</span><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8"/></svg></a>
                     </div>
                 </div>
+            </section>
+        </div>
+
+        <!-- Top dark scrim for the floating header -->
+        <div class="cinema-scrim-top" aria-hidden="true"></div>
+
+        <!-- Pinned project navigation (click-only desktop index + narrow-screen dots) -->
+        <div class="cinema-chrome">
+            <nav class="cinema-nav" aria-label="Projects">
+                <button type="button" class="cinema-nav-item is-current" data-project="0" aria-pressed="true">
+                    <span class="cinema-nav-name">Apple Sports Concept</span>
+                    <span class="cinema-nav-year">2026</span>
+                </button>
+                <button type="button" class="cinema-nav-item" data-project="1" aria-pressed="false">
+                    <span class="cinema-nav-name">Multi-Sport Scoreboard</span>
+                    <span class="cinema-nav-year">2026</span>
+                </button>
+                <button type="button" class="cinema-nav-item" data-project="2" aria-pressed="false">
+                    <span class="cinema-nav-name">Price Portal</span>
+                    <span class="cinema-nav-year">2024</span>
+                </button>
+            </nav>
+
+            <!-- Narrow screens: one dot per project, stacked like the slides (the current one stretched); swipe or tap -->
+            <div class="cinema-dots" role="group" aria-label="Projects">
+                <button type="button" class="cinema-dot is-current" data-project="0" aria-pressed="true" aria-label="Apple Sports Concept"></button>
+                <button type="button" class="cinema-dot" data-project="1" aria-pressed="false" aria-label="Multi-Sport Scoreboard"></button>
+                <button type="button" class="cinema-dot" data-project="2" aria-pressed="false" aria-label="Price Portal"></button>
             </div>
         </div>
-        <div class="footer-name">
-            <div class="bigname">
-                <a href="/">
-                    <p>NORMANLEE</p>
-                </a>
-            </div>
-            <div class="made-by">
-                <p>Made by</p>
-            </div>
-            <div class="copyright">
-                <p>&copy; 2026 NORMAN LEE</p>
-            </div>
-        </div>
-    </div>
+    </main>
 
 </body>
 </html>

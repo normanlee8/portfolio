@@ -1109,11 +1109,11 @@ h1.work-header {
     padding: var(--space-sm);
     border-radius: 10px;
     position: relative;
-    isolation: isolate; /* no overflow clip, so the "View Details" pill can pass the edges */
+    isolation: isolate; /* no overflow clip, so the "View Project" pill can pass the edges */
     transition: scale 0.2s ease;
 }
 
-/* The same faint ring as the About photos, over the cover and the year but under the "View Details" pill (z-index 1),
+/* The same faint ring as the About photos, over the cover and the year but under the "View Project" pill (z-index 1),
    just as an outline would sit. Drawn as an inner edge on a layer of its own rather than as an outline: the browser
    redraws an element's outline whenever anything inside it moves, so while a live cover moved (its columns running,
    its parts lifting, the pill appearing) the whole thumbnail and the page around it were redrawn on every frame of a
@@ -1149,7 +1149,7 @@ h1.work-header {
     background: linear-gradient(200deg, rgb(0 0 0 / 0.45), transparent 35%);
 }
 
-/* "View Details" pill: follows the cursor over the thumbnail (position set by script.js) */
+/* "View Project" pill: follows the cursor over the thumbnail (position set by script.js) */
 .view-project {
     position: absolute;
     z-index: 1; /* above the thumbnail's ring (::after) */
@@ -2124,23 +2124,31 @@ div.work-thumbnail:has(.cover-kiosk) {
     pointer-events: none;
 }
 
+/* Each softness is a picture of the shadow already blurred (--rest-shade, --up-shade below, drawn by
+   _tools/render-shades.py: the part's shape at the same 60% black, through the same Gaussian blur that CSS's blur()
+   is), laid over the spot with room for the blur's soft edge (3x its spread, past which it's invisible). A blur is so
+   smooth that a small picture stretched to any size looks the same.
+   A blur filter on a layer of its own is worked out again on every frame the layer moves: on the full-screen Work
+   page that was all six of them, at 15x the thumbnail's size, on every frame of every switch. Drawn as a blur in the
+   cover instead, it's worked out again whenever the cover is painted, which without a graphics card is every switch,
+   and it was then the costliest thing on the page to paint. A picture is just stretched into place */
 .work-thumbnail .cover-screens .cover-shade::before,
 .work-thumbnail .cover-screens .cover-shade::after {
     content: "";
     position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background-color: rgb(0 0 0 / 0.6);
+    background: center / 100% 100% no-repeat;
     will-change: opacity;
     transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1) var(--wait, 0s);
 }
 
 .work-thumbnail .cover-screens .cover-shade::before {
-    filter: blur(var(--rest-blur));
+    inset: calc(-3 * var(--rest-blur));
+    background-image: var(--rest-shade);
 }
 
 .work-thumbnail .cover-screens .cover-shade::after {
-    filter: blur(var(--up-blur));
+    inset: calc(-3 * var(--up-blur));
+    background-image: var(--up-shade);
     opacity: 0;
 }
 
@@ -2151,6 +2159,9 @@ div.work-thumbnail:has(.cover-kiosk) {
     --ratio: 562 / 774;
     --rest-blur: 0.675cqh; /* lift 3cqh */
     --up-blur: 1.575cqh;   /* lift 7cqh */
+    /* already blurred by --rest-blur and by --up-blur, with 3x that around (_tools/render-shades.py) */
+    --rest-shade: url("/images/apple-sports/shade-list-rest.png");
+    --up-shade: url("/images/apple-sports/shade-list-up.png");
 }
 
 .cover-shade.is-today {
@@ -2160,6 +2171,9 @@ div.work-thumbnail:has(.cover-kiosk) {
     --ratio: 562 / 111;
     --rest-blur: 1.6875cqh; /* lift 7.5cqh */
     --up-blur: 3.375cqh;    /* lift 15cqh */
+    /* already blurred by --rest-blur and by --up-blur, with 3x that around (_tools/render-shades.py) */
+    --rest-shade: url("/images/apple-sports/shade-today-rest.png");
+    --up-shade: url("/images/apple-sports/shade-today-up.png");
     --wait: 0.05s;
 }
 
@@ -2170,6 +2184,9 @@ div.work-thumbnail:has(.cover-kiosk) {
     --ratio: 1;
     --rest-blur: 4.05cqh;  /* lift 18cqh */
     --up-blur: 6.525cqh;   /* lift 29cqh */
+    /* already blurred by --rest-blur and by --up-blur, with 3x that around (_tools/render-shades.py) */
+    --rest-shade: url("/images/apple-sports/shade-logo-rest.png");
+    --up-shade: url("/images/apple-sports/shade-logo-up.png");
     --wait: 0.1s;
     border-radius: 50%;
 }
@@ -5959,5 +5976,717 @@ body:has(.page-nav) {
         .toc-top:hover .toc-top-icon {
             background-color: var(--bg-thumbnail);
         }
+    }
+}
+
+/* ===== Work Page: Full-Bleed Cinema ===== */
+/* The slides are the whole page: it never scrolls (scrolling and swiping switch projects, script.js) */
+html:has(body.work-cinema-page) {
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+}
+
+body.work-cinema-page {
+    max-width: none;
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+}
+
+body.work-cinema-page .header {
+    position: fixed;
+    top: calc(-1 * var(--header-bleed));
+    left: 0;
+    right: 0;
+    width: min(calc(100% - 2 * var(--space-md)), calc(1440px - 2 * var(--space-md)));
+    margin: 0 auto;
+}
+
+/* over the slides the header is see-through and white */
+body.work-cinema-page .header {
+    color: #ffffff;
+}
+
+body.work-cinema-page .header::after {
+    background-color: transparent;
+}
+
+body.work-cinema-page .header::before {
+    background-color: transparent;
+}
+
+body.work-cinema-page .header .theme-toggle-btn::after,
+body.work-cinema-page .header .nav-container::before {
+    background-color: rgb(255 255 255 / 0.28);
+}
+
+body.work-cinema-page .header .bar {
+    background-color: #ffffff;
+}
+
+body.work-cinema-page .header .hamburger-menu[aria-expanded="true"] {
+    background-color: rgb(255 255 255 / 0.16);
+}
+
+@media (hover: hover) {
+    body.work-cinema-page .header .hamburger-menu:hover {
+        background-color: rgb(255 255 255 / 0.16);
+    }
+
+    body.work-cinema-page .header .name a:hover {
+        color: rgb(255 255 255 / 0.72);
+    }
+}
+
+body.work-cinema-page .header .name a:focus-visible {
+    color: rgb(255 255 255 / 0.72);
+}
+
+/* Desktop nav items over the dark top scrim */
+@media (min-width: 768px) {
+    body.work-cinema-page .header .menu-item {
+        color: rgb(255 255 255 / 0.72);
+    }
+
+    body.work-cinema-page .header .menu-item[aria-current="page"],
+    body.work-cinema-page .header .menu-item:focus-visible {
+        color: #ffffff;
+    }
+
+    @media (hover: hover) {
+        body.work-cinema-page .header .menu-item:hover {
+            color: #ffffff;
+        }
+    }
+
+    body.work-cinema-page .header .menu-item > span::after {
+        background-color: #ffffff;
+    }
+}
+
+/* Keep the Work dropdown and mobile menu drawer in standard high-contrast theme colors */
+body.work-cinema-page .header .project-menu-panel {
+    color: var(--text-primary);
+}
+
+@media (max-width: 767px) {
+    body.work-cinema-page .header .expanded-menu {
+        color: var(--text-primary);
+    }
+}
+
+.work-cinema {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    height: 100svh;
+    overflow: hidden;
+    background-color: #141416;
+}
+
+.cinema-track {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
+/* The slides are stacked in place and each one moved on its own (script.js), so they loop: past the last project
+   the first comes up from below, the same as any other, and before the first the last comes down from above.
+   The one showing sits at 0; the others wait just off screen, below or above, wherever they'll come in from.
+   Each is its own layer, so a switch only moves two finished layers; script.js sets just their transforms
+   (a custom property set on the page would restyle every piece of all three covers) */
+.cinema-slide {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    transform: translate3d(0, 100%, 0);
+    /* the move between desktops on a Mac (four-finger swipe, or Control-arrow): a stiff spring with no bounce, quick
+       off the mark and gliding in, settled in half a second (a critically damped spring, within 0.5% of rest at
+       0.5s; this curve follows it to within 2%) */
+    transition: transform 0.5s cubic-bezier(0.25, 0.3, 0.15, 1);
+    will-change: transform;
+}
+
+.cinema-slide.is-current {
+    transform: translate3d(0, 0, 0);
+}
+
+.cinema-stage-link {
+    position: absolute;
+    inset: 0;
+    display: block;
+    cursor: pointer;
+}
+
+/* Strip card constraints so live covers bleed edge-to-edge */
+.work-cinema .work-thumbnail {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
+    border-radius: 0;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background: none;
+    pointer-events: none;
+    transform: none;
+    scale: none;
+}
+
+.work-cinema .work-thumbnail::before,
+.work-cinema .work-thumbnail::after {
+    content: none;
+}
+
+.work-cinema .cover-screens,
+.work-cinema .cover-scores,
+.work-cinema .cover-kiosk {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: 0;
+    --bg-w: 100vw;
+}
+
+/* The current project's cover plays its hover animation when switched to (script.js: is-playing on the slide; the
+   Scores and Price Portal covers take their own is-active / is-assembled), with no lean toward the cursor */
+.cinema-slide.is-playing .is-live .cover-layer.is-list {
+    --lift: 7cqh;
+}
+
+.cinema-slide.is-playing .is-live .cover-layer.is-today {
+    --lift: 15cqh;
+}
+
+.cinema-slide.is-playing .is-live .cover-layer.is-logo {
+    --lift: 29cqh;
+}
+
+.cinema-slide.is-playing .is-live .cover-shade::before {
+    opacity: 0;
+}
+
+.cinema-slide.is-playing .is-live .cover-shade::after {
+    opacity: 1;
+}
+
+/* Drawing without a graphics card (.low-gfx, script.js), each cover is drawn into its slide as one finished picture
+   while it's still: a switch then moves just two pictures, instead of every piece of both covers (the phones and
+   their parts, the kiosk's panels, the Scores window), each a layer the processor has to combine again on every
+   frame. Measured in Chrome without a graphics card: a third less drawing per frame of a switch, and on a much
+   slower processor 1.5-4x less. While a cover plays its animation, the browser lifts just the moving pieces onto layers of
+   their own for it. With a graphics card, combining layers costs next to nothing, and the pieces keep their own
+   layers, ready to move without being drawn again (measured: smoother there). These hints are written for the home
+   page's covers, which lean with the cursor */
+:root.low-gfx .work-cinema .cinema-slide *,
+:root.low-gfx .work-cinema .cinema-slide *::before,
+:root.low-gfx .work-cinema .cinema-slide *::after {
+    will-change: auto !important;
+}
+
+/* Phones: the covers hold still, drawn live at the phone's own resolution (sharper than any picture of them could
+   be at that size): Apple Sports and Scores at rest, the kiosk assembled (script.js). Nothing on them animates */
+@media (max-width: 767px) {
+    .work-cinema .work-thumbnail *,
+    .work-cinema .work-thumbnail *::before,
+    .work-cinema .work-thumbnail *::after {
+        transition: none !important;
+    }
+}
+
+/* Safari on the Work page: the kiosk as a picture. Safari (on Macs, iPhones and iPads) draws the kiosk's 3D panels in the wrong order:
+   sides go missing or show from inside, and the card reader disappears. There (.flat-kiosk, set in the page's head)
+   the live panels are left out and a picture of the assembled kiosk, drawn by Chrome (_tools/render-kiosk-still.py),
+   stands in their exact place, inside the same frame, so the page's shift and scale carry it the same way. The
+   drafting grid and pool of light around it stay live, as when it's assembled. It doesn't fold */
+.kiosk-still {
+    display: none;
+}
+
+:root.flat-kiosk .work-cinema .cover-kiosk {
+    --a: 1 !important;
+}
+
+:root.flat-kiosk .work-cinema .kiosk-turntable {
+    display: none;
+}
+
+:root.flat-kiosk .work-cinema .work-thumbnail img.kiosk-still {
+    display: block;
+    position: absolute;
+    inset: auto;
+    left: calc(50% - 44.573cqh);
+    top: 11.045cqh;
+    z-index: auto;
+    width: 83.145cqh;
+    height: auto;
+    max-width: none;
+    object-fit: fill;
+    border-radius: 0;
+}
+
+:root.flat-kiosk .work-cinema .work-thumbnail img.kiosk-still.is-dark,
+:root.flat-kiosk.dark-theme .work-cinema .work-thumbnail img.kiosk-still.is-light {
+    display: none;
+}
+
+:root.flat-kiosk.dark-theme .work-cinema .work-thumbnail img.kiosk-still.is-dark {
+    display: block;
+}
+
+/* Safari elsewhere (the home page's thumbnail, the case study's banner): the kiosk's two pictures, the flat sheet and
+   the assembled kiosk, stand in for the live fold. Pointing at the thumbnail, tabbing to it, or clicking the banner
+   cross-fades to the assembled one; on touch screens it shows assembled, as it does everywhere */
+:root.flat-kiosk .cover-kiosk:not(.work-cinema .cover-kiosk) > .kiosk-viewport,
+:root.flat-kiosk .cover-kiosk:not(.work-cinema .cover-kiosk)::before,
+:root.flat-kiosk .cover-kiosk:not(.work-cinema .cover-kiosk)::after {
+    display: none !important;
+}
+
+:root.flat-kiosk .work-thumbnail .cover-kiosk:not(.work-cinema .cover-kiosk).is-live > img.cover-poster {
+    visibility: visible;
+}
+
+@media (hover: hover) {
+    :root.flat-kiosk .work-thumbnail .cover-kiosk:not(.work-cinema .cover-kiosk) > img.cover-poster.is-3d {
+        opacity: 0;
+        transition: opacity 0.5s ease;
+    }
+
+    :root.flat-kiosk .work-thumbnail .cover-kiosk:not(.work-cinema .cover-kiosk) > img.cover-poster.is-3d.is-light,
+    :root.flat-kiosk.dark-theme .work-thumbnail .cover-kiosk:not(.work-cinema .cover-kiosk) > img.cover-poster.is-3d.is-dark {
+        display: block;
+    }
+
+    :root.flat-kiosk.dark-theme .work-thumbnail .cover-kiosk:not(.work-cinema .cover-kiosk) > img.cover-poster.is-3d.is-light {
+        display: none;
+    }
+
+    :root.flat-kiosk .work-thumbnail:hover .cover-kiosk:not(.work-cinema .cover-kiosk) > img.cover-poster.is-3d,
+    :root.flat-kiosk .work-card:focus-within .cover-kiosk:not(.work-cinema .cover-kiosk) > img.cover-poster.is-3d,
+    :root.flat-kiosk .work-thumbnail .cover-kiosk.is-assembled:not(.work-cinema .cover-kiosk) > img.cover-poster.is-3d {
+        opacity: 1;
+    }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: reduce) {
+    :root.flat-kiosk .work-thumbnail .cover-kiosk > img.cover-poster.is-3d {
+        transition: none;
+    }
+}
+
+/* Framing: Apple Sports */
+.work-cinema .cover-screens::before {
+    top: 46%;
+}
+
+.work-cinema .cover-screens .cover-floor {
+    top: 41%;
+    transform: scale(0.82) scaleY(0.6157) rotate(35deg);
+}
+
+/* Framing: Scoreboard (3456x2166 crisp capture, centered cleanly above bottom text) */
+.work-cinema .cover-scores::before {
+    top: 40%;
+}
+
+/* the window fits between the header (56px) and the project's text (about 260px tall, from --cinema-bottom up),
+   centered there; on a large screen it stops at its usual size. The top keeps room for its rise when it plays
+   (1.8cqh up, 2.4% larger), which also carries its bottom further from the text */
+.work-cinema .cover-scores {
+    --scores-top: 100px;
+    --scores-bottom: calc(var(--cinema-bottom) + 260px + 8px);
+}
+
+.work-cinema .cover-scores .scores-stage {
+    padding: var(--scores-top) 4vw var(--scores-bottom);
+}
+
+.work-cinema .cover-scores .scores-win {
+    width: min(64vw, 80cqh, (100cqh - var(--scores-top) - var(--scores-bottom)) * 3456 / 2166);
+    max-width: 960px;
+    aspect-ratio: 3456 / 2166;
+    border-radius: 14px;
+    border: 1px solid rgb(255 255 255 / 0.16);
+    /* At full screen, a shadow animated directly redrew the whole window on every frame of the rise, and with it the
+       big screenshot scaled down again each time. Instead the window only moves, and its shadow at rest and its
+       shadow risen are drawn once each, on their own layers, cross-fading as it rises (as the Apple Sports
+       cover's shadows do). The screenshot rounds its own corners, so the shadows can sit outside the window */
+    position: relative;
+    isolation: isolate; /* the shadows (z-index -1) stay inside the window's own layer, under the screenshot */
+    overflow: visible;
+    box-shadow: 0 0 0 1px rgb(6 16 45 / 0.2);
+    transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.work-cinema .cover-scores.is-live.is-active .scores-win {
+    box-shadow: 0 0 0 1px rgb(6 16 45 / 0.2);
+}
+
+.work-cinema .cover-scores .scores-win > img {
+    border-radius: 13px; /* the window's, inside its 1px edge */
+}
+
+.work-cinema .cover-scores .scores-win::before,
+.work-cinema .cover-scores .scores-win::after {
+    content: "";
+    position: absolute;
+    inset: -1px; /* the window's outer edge, border included */
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    will-change: opacity;
+    transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.work-cinema .cover-scores .scores-win::before {
+    box-shadow:
+        0 1.4cqh 2.6cqh rgb(var(--scores-shadow) / calc(0.16 * var(--scores-shadow-s))),
+        0 4.2cqh 8cqh -1.6cqh rgb(var(--scores-shadow) / calc(0.32 * var(--scores-shadow-s)));
+}
+
+.work-cinema .cover-scores .scores-win::after {
+    box-shadow:
+        0 2.2cqh 3.8cqh rgb(var(--scores-shadow) / calc(0.18 * var(--scores-shadow-s))),
+        0 6.2cqh 11cqh -2cqh rgb(var(--scores-shadow) / calc(0.38 * var(--scores-shadow-s)));
+    opacity: 0;
+}
+
+.work-cinema .cover-scores.is-active .scores-win::before {
+    opacity: 0;
+}
+
+.work-cinema .cover-scores.is-active .scores-win::after {
+    opacity: 1;
+}
+
+/* Framing: Price Center Kiosk (positioned higher so the 3D kiosk stays completely clear of the text) */
+.work-cinema .cover-kiosk::before {
+    background-position: center 38%;
+}
+
+.work-cinema .cover-kiosk::after {
+    top: 38%;
+}
+
+.work-cinema .cover-kiosk .kiosk-viewport {
+    top: -15vh;
+    bottom: 15vh;
+    transform: scale(0.76);
+}
+
+/* Consistent always-dark scrims across both light and dark modes */
+.cinema-scrim-top,
+.cinema-scrim-bottom {
+    position: absolute;
+    left: 0;
+    right: 0;
+    z-index: 10;
+    pointer-events: none;
+}
+
+.cinema-scrim-top {
+    top: 0;
+    height: 112px;
+    background: linear-gradient(to bottom, rgb(10 10 12 / 0.44) 0%, rgb(10 10 12 / 0) 100%);
+}
+
+.cinema-scrim-bottom {
+    bottom: 0;
+    height: 48vh;
+    min-height: 310px;
+    background: linear-gradient(
+        to top,
+        rgb(10 10 12 / 0.90) 0%,
+        rgb(10 10 12 / 0.66) 44%,
+        rgb(10 10 12 / 0.18) 76%,
+        rgb(10 10 12 / 0) 100%
+    );
+}
+
+/* Bottom Editorial Overlay inside each slide + pinned navigation chrome. Both sit the same distance up from the
+   bottom, so the project's text and the project list line up: a share of the screen's height, and on phones at
+   least clear of the home bar */
+.work-cinema {
+    --cinema-bottom: max(clamp(40px, 9vh, 96px), calc(env(safe-area-inset-bottom) + 24px));
+}
+
+.cinema-slide-ui {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 15;
+    max-width: 1440px;
+    margin-inline: auto;
+    padding: 0 var(--space-md) var(--cinema-bottom);
+    pointer-events: none;
+    color: #ffffff;
+}
+
+.cinema-info {
+    max-width: 580px;
+    pointer-events: auto;
+}
+
+.cinema-chrome {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 25;
+    max-width: 1440px;
+    margin-inline: auto;
+    padding: 0 var(--space-md) var(--cinema-bottom);
+    display: flex;
+    justify-content: flex-end;
+    align-items: flex-end;
+    pointer-events: none;
+    color: #ffffff;
+}
+
+.cinema-meta {
+    margin: 0 0 10px;
+    font-size: 0.8125rem;
+    font-weight: var(--weight-medium);
+    letter-spacing: 0.03em;
+    color: rgb(255 255 255 / 0.72);
+}
+
+.cinema-title {
+    margin: 0 0 10px;
+    font-size: clamp(1.625rem, 3vw, 2.625rem);
+    font-weight: var(--weight-semibold);
+    line-height: 1.08;
+    letter-spacing: -0.028em;
+    color: #ffffff;
+}
+
+.cinema-title a {
+    color: inherit;
+    text-decoration: none;
+    transition: opacity 0.2s ease;
+}
+
+@media (hover: hover) {
+    .cinema-title a:hover {
+        opacity: 0.82;
+    }
+}
+
+.cinema-desc {
+    margin: 0 0 18px;
+    font-size: clamp(0.875rem, 1.05vw, 0.96875rem);
+    line-height: 1.5;
+    color: rgb(255 255 255 / 0.76);
+    max-width: 52ch;
+}
+
+.cinema-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 16px;
+    border-radius: 999px;
+    /* a plain tint, not frosted glass: it sits on the near-black bottom scrim, where a blur showed next to nothing,
+       and as a slide moved the blur was worked out again on every frame */
+    background-color: rgb(255 255 255 / 0.12);
+    border: 1px solid rgb(255 255 255 / 0.24);
+    color: #ffffff;
+    font-size: 0.875rem;
+    font-weight: var(--weight-medium);
+    text-decoration: none;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+/* Narrow screens: a dot per project, stacked top to bottom like the slides, the current one stretched into a pill
+   (hidden on desktop, where the right-side index is shown) */
+.cinema-dots {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    pointer-events: auto;
+    margin-right: -10px; /* the dots' own edge lines up with the content; the tap area runs past it */
+}
+
+.cinema-dot {
+    appearance: none;
+    background: none;
+    border: none;
+    padding: 4px 10px;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+}
+
+.cinema-dot::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 3px;
+    background-color: rgb(255 255 255 / 0.4);
+    transition: height 0.4s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
+}
+
+.cinema-dot.is-current::before {
+    height: 18px;
+    background-color: #ffffff;
+}
+
+.cinema-dot:focus-visible {
+    outline: none;
+}
+
+.cinema-dot:focus-visible::before {
+    outline: 2px solid #ffffff;
+    outline-offset: 3px;
+}
+
+.cinema-cta svg {
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cinema-cta:focus-visible {
+    background-color: rgb(255 255 255 / 0.22);
+    border-color: rgb(255 255 255 / 0.45);
+}
+
+@media (hover: hover) {
+    .cinema-cta:hover {
+        background-color: rgb(255 255 255 / 0.22);
+        border-color: rgb(255 255 255 / 0.45);
+    }
+
+    .cinema-cta:hover svg {
+        transform: translateX(3px);
+    }
+}
+
+/* Click-only right-side project index (clean typographic contrast, no arrow indicator) */
+.cinema-nav {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    pointer-events: auto;
+    flex-shrink: 0;
+}
+
+.cinema-nav-item {
+    appearance: none;
+    background: none;
+    border: none;
+    padding: 9px 0 9px 12px;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 14px;
+    font-family: inherit;
+    font-size: 0.9375rem;
+    font-weight: var(--weight-medium);
+    color: rgb(255 255 255 / 0.45);
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+.cinema-nav-year {
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.72;
+}
+
+.cinema-nav-item:focus-visible {
+    color: rgb(255 255 255 / 0.85);
+}
+
+@media (hover: hover) {
+    .cinema-nav-item:hover {
+        color: rgb(255 255 255 / 0.82);
+    }
+}
+
+.cinema-nav-item.is-current {
+    color: #ffffff;
+    font-weight: var(--weight-semibold);
+}
+
+/* Tablet & Mobile Cinema Layout */
+@media (max-width: 900px) {
+    .work-cinema .cover-scores .scores-stage {
+        padding: 10vh 4vw 34vh;
+    }
+
+    .work-cinema .cover-scores .scores-win {
+        width: min(88vw, 72cqh);
+        border-radius: 10px;
+    }
+
+    .work-cinema .cover-kiosk .kiosk-viewport {
+        top: -17vh;
+        bottom: 17vh;
+        transform: scale(0.70);
+    }
+
+    .work-cinema .cover-screens .cover-floor {
+        top: 36%;
+        transform: scale(0.70) scaleY(0.6157) rotate(35deg);
+    }
+
+    .cinema-scrim-bottom {
+        height: 54vh;
+    }
+
+    .cinema-info {
+        max-width: none;
+    }
+
+    .cinema-nav {
+        display: none;
+    }
+
+    .cinema-dots {
+        display: flex;
+    }
+}
+
+@media (max-width: 520px) {
+    .work-cinema .cover-scores .scores-stage {
+        padding: 12vh 4vw 38vh;
+    }
+
+    .work-cinema .cover-scores .scores-win {
+        width: 92vw;
+    }
+
+    .work-cinema .cover-kiosk .kiosk-viewport {
+        top: -18vh;
+        bottom: 18vh;
+        transform: scale(0.58);
+    }
+
+    .work-cinema .cover-screens .cover-floor {
+        top: 33%;
+        transform: scale(0.56) scaleY(0.6157) rotate(35deg);
+    }
+
+    .cinema-desc {
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        margin-bottom: 16px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cinema-slide,
+    .cinema-cta svg,
+    .cinema-dot::before,
+    .work-cinema .cover-scores .scores-win,
+    .work-cinema .cover-scores .scores-win::before,
+    .work-cinema .cover-scores .scores-win::after {
+        transition: none;
     }
 }

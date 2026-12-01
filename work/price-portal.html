@@ -36,6 +36,9 @@
                 document.documentElement.classList.add("dark-theme");
             }
         }
+        // Safari (on Macs, iPhones and iPads, where every browser is Safari underneath) draws the kiosk's 3D panels in
+        // the wrong order, so there it's shown as pictures (style.css): known before the first frame
+        if (navigator.vendor === "Apple Computer, Inc.") document.documentElement.classList.add("flat-kiosk");
         try {
             let gfx = localStorage.getItem("gfx");
             if (!gfx) {

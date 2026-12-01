@@ -360,6 +360,11 @@ function picturesForTheme(theme) {
     const imgs = [];
     const noHover = window.matchMedia("(hover: none)").matches;
     document.querySelectorAll(".work-thumbnail :is(.cover-screens, .cover-scores, .cover-kiosk)").forEach((cover) => {
+        // the Work page shows its covers live, everywhere
+        if (cover.closest(".work-cinema")) {
+            imgs.push(...livePictures(cover, theme));
+            return;
+        }
         if (cover.classList.contains("is-live")) imgs.push(...livePictures(cover, theme));
         if (cover.classList.contains("cover-kiosk")) {
             if (!noHover || cover.classList.contains("is-flat")) {
@@ -636,7 +641,7 @@ if (locationArrow) {
     });
 }
 
-// Thumbnails: the "View Details" pill floats at the top right of the cursor,
+// Thumbnails: the "View Project" pill floats at the top right of the cursor,
 // easing toward it each frame so it trails loosely instead of snapping
 const CURSOR_OFFSET = 12; // px from the pointer
 const FOLLOW_EASE = 0.24; // share of the remaining distance covered per frame (at 60fps)
@@ -847,6 +852,7 @@ const LIFT_SETTLE = 1000; // ms for the lifted parts to settle back down (style.
 
 document.querySelectorAll(".work-thumbnail .cover-screens").forEach((cover) => {
     drawPhoneSides(cover);
+    if (cover.closest(".work-cinema")) return;
     const thumb = cover.closest(".work-thumbnail");
     const zone = coverZone(cover);
     const card = cover.closest(".work-card") || thumb;
@@ -938,6 +944,7 @@ document.querySelectorAll(".work-thumbnail .cover-screens").forEach((cover) => {
 const KIOSK_SETTLE = 900; // ms for the unfolded parts to settle back onto the sheet (style.css: --kiosk-dur, 0.85s)
 
 document.querySelectorAll(".work-thumbnail .cover-kiosk").forEach((cover) => {
+    if (cover.closest(".work-cinema")) return;
     const thumb = cover.closest(".work-thumbnail");
     const zone = coverZone(cover);
     const card = cover.closest(".work-card") || thumb;
@@ -1061,6 +1068,7 @@ document.querySelectorAll(".work-thumbnail .cover-kiosk").forEach((cover) => {
 const SCORES_SETTLE = 750; // ms for the odometer roll and lift to settle back (style.css: 0.62s)
 
 document.querySelectorAll(".work-thumbnail .cover-scores").forEach((cover) => {
+    if (cover.closest(".work-cinema")) return;
     const thumb = cover.closest(".work-thumbnail");
     const zone = coverZone(cover);
     const card = cover.closest(".work-card") || thumb;
@@ -1946,6 +1954,280 @@ document.querySelectorAll("[data-compare-slider]").forEach((slider) => {
     }
     setSplit(50);
 });
+
+// Work page: full-screen slides, one project at a time, picked from the index (dots on narrow screens), a scroll
+// step, the arrow keys, or a vertical swipe. They loop: down past the last project comes the first, up past the first
+// comes the last, always with the same move
+const workCinema = document.getElementById("work-cinema");
+if (workCinema) {
+    const cinemaSlides = [...workCinema.querySelectorAll(".cinema-slide")];
+    const cinemaPickers = [...workCinema.querySelectorAll(".cinema-chrome [data-project]")]; // the index and the dots
+    const count = cinemaSlides.length;
+    const SLIDE_MS = 500; // style.css: .cinema-slide's move
+    // The arriving cover starts its animation as the move settles (its last stretch is slow, so it still feels like
+    // one motion), rather than mid-move, where the two together dropped frames. Where drawing is slow (.low-gfx),
+    // it waits for the move to finish
+    const PLAY_DELAY = 300; // the move is 94% of the way there by then
+    const FIRST_PLAY_DELAY = 450; // ms after the page shows before the first cover plays
+    let cinemaIndex = 0;
+
+    const menuOpen = () => menu && !menu.classList.contains("hidden");
+
+    // Phones: the covers hold still, with no animation (style.css): Apple Sports and Scores at rest, the kiosk
+    // assembled
+    const phone = window.matchMedia("(max-width: 767px)");
+
+    // Each cover plays its hover animation when its project is switched to, without the lean toward the cursor:
+    // Apple Sports' parts lift (is-playing on the slide), the Scores window rises (is-active) and the Price Portal
+    // sheet folds into the kiosk (is-assembled). The one leaving holds its pose until it's off screen, then settles
+    // back to rest out of sight, ready to play again next time. (It used to be frozen there by a rule keyed on the
+    // slide no longer being the current one; switching that rule on and off had Chrome repaint both whole slides at
+    // the start of every switch)
+    const playTimers = new Map();
+
+    function playCover(slide, on) {
+        slide.classList.toggle("is-playing", on);
+        slide.querySelector(".cover-scores")?.classList.toggle("is-active", on);
+        const kiosk = slide.querySelector(".cover-kiosk");
+        if (kiosk) {
+            kiosk.classList.toggle("is-assembled", on);
+            kiosk.classList.toggle("is-flat", !on);
+        }
+    }
+
+    function schedulePlay(slide, on, delay) {
+        clearTimeout(playTimers.get(slide));
+        if (phone.matches) return; // covers hold still on phones
+        if (reduceMotion.matches) playCover(slide, on);
+        else playTimers.set(slide, setTimeout(() => playCover(slide, on), delay));
+    }
+
+    // Where each slide is: 0 showing, 1 waiting below, -1 waiting above (style.css starts the first showing and the
+    // rest below). A switch moves just two of them: the one showing slides away, the new one slides in from the other
+    // side. If the new one is waiting on the wrong side, it's first put on the right one, instantly, off screen.
+    // A switch made while one is still moving carries on from wherever the slides are, so nothing jumps
+    const slidePlace = cinemaSlides.map((_, i) => (i === 0 ? 0 : 1));
+
+    function placeSlide(i, where, animate) {
+        const slide = cinemaSlides[i];
+        slidePlace[i] = where;
+        if (animate) {
+            slide.style.transform = `translate3d(0, ${where * 100}%, 0)`;
+            return;
+        }
+        slide.style.transition = "none";
+        slide.style.transform = `translate3d(0, ${where * 100}%, 0)`;
+        slide.offsetHeight; // settle it there before the move is turned back on
+        slide.style.transition = "";
+    }
+
+    // dir: 1 brings the new project up from below, -1 down from above
+    function showProject(idx, dir) {
+        const next = ((idx % count) + count) % count;
+        if (next === cinemaIndex) return;
+        const leaving = cinemaIndex;
+        cinemaIndex = next;
+
+        if (slidePlace[next] !== dir) placeSlide(next, dir, false);
+        placeSlide(leaving, -dir, true);
+        placeSlide(next, 0, true);
+
+        cinemaSlides.forEach((slide, i) => {
+            const active = i === next;
+            slide.classList.toggle("is-current", active);
+            slide.setAttribute("aria-hidden", active ? "false" : "true");
+            slide.querySelectorAll("a").forEach((a) => (a.tabIndex = active ? 0 : -1));
+        });
+
+        cinemaPickers.forEach((btn) => {
+            const active = Number(btn.dataset.project) === next;
+            btn.classList.toggle("is-current", active);
+            btn.setAttribute("aria-pressed", active ? "true" : "false");
+        });
+
+        schedulePlay(cinemaSlides[leaving], false, SLIDE_MS);
+        const lowGfx = document.documentElement.classList.contains("low-gfx");
+        schedulePlay(cinemaSlides[next], true, lowGfx ? SLIDE_MS : PLAY_DELAY);
+    }
+
+    // one project on, or back (looping)
+    const stepProject = (dir) => showProject(cinemaIndex + dir, dir);
+
+    // the first project plays once the page is actually shown (not while it's prepared in the background); the
+    // others' pictures are decoded ahead once the page is idle, so a project's first appearance doesn't stall the move
+    // on decoding its pictures (the Scoreboard screenshot alone is 7.5 megapixels)
+    const playFirst = () => {
+        schedulePlay(cinemaSlides[0], true, FIRST_PLAY_DELAY);
+        if (phone.matches) return;
+        const decodeRest = () => cinemaSlides.slice(1).forEach((slide) => {
+            slide.querySelectorAll("img:not(.cover-poster)").forEach((img) => img.decode().catch(() => {}));
+        });
+        if ("requestIdleCallback" in window) requestIdleCallback(decodeRest, { timeout: 2000 });
+        else setTimeout(decodeRest, 1000);
+    };
+    if (document.prerendering) document.addEventListener("prerenderingchange", playFirst, { once: true });
+    else playFirst();
+
+    // the kiosk stands assembled on phones; widened past phone size, the covers play as anywhere else
+    const holdStill = () => {
+        cinemaSlides.forEach((slide) => {
+            clearTimeout(playTimers.get(slide));
+            playCover(slide, false);
+        });
+        const kiosk = workCinema.querySelector(".cover-kiosk");
+        if (kiosk) {
+            kiosk.classList.add("is-assembled");
+            kiosk.classList.remove("is-flat");
+        }
+    };
+    if (phone.matches) holdStill();
+    phone.addEventListener("change", () => {
+        if (phone.matches) {
+            holdStill();
+            return;
+        }
+        cinemaSlides.forEach((slide) => playCover(slide, false));
+        schedulePlay(cinemaSlides[cinemaIndex], true, 0);
+    });
+
+    // The index and dots: click-only (no hover switching, to avoid accidental misinputs). They're in list order, so a
+    // project further down the list comes up from below and one further up comes down from above
+    cinemaPickers.forEach((btn) => {
+        btn.addEventListener("click", () => {
+            const target = Number(btn.dataset.project);
+            showProject(target, target > cinemaIndex ? 1 : -1);
+        });
+    });
+
+    // Scrolling: one swipe (or one turn of a mouse wheel) is one project, never more, and every new swipe counts,
+    // even one made while the last move is still running.
+    // A trackpad keeps sending scroll events for a second or two after the fingers lift (momentum), slowing all the
+    // while. Those belong to the swipe that has already switched, so they're ignored. A new swipe is told apart by:
+    //   - a pause in the events (timed by when they happened, not when the page got round to them, so a busy moment
+    //     on the page never looks like a pause),
+    //   - a flick back the other way (a stray event or two against the swipe doesn't count), or
+    //   - fingers swiping again mid-momentum: once the swipe has clearly slowed to under half its top speed, its
+    //     speed shooting back up well past the slowest it got, two events running. Speed is how far it scrolled over
+    //     the last 100ms, not one event's amount, which jumps around from event to event (often double, then single,
+    //     then double) and was mistaken for a new swipe, switching twice. This is only looked for from 0.3s after a
+    //     switch, when the swipe that made it is over.
+    // A new swipe that comes very soon after a switch isn't dropped: it switches as soon as it may (0.25s on)
+    const WHEEL_PAUSE = 120; // ms without scroll events that ends a swipe
+    const WHEEL_TRAVEL = 12; // px a swipe scrolls before it switches (so a brush of the trackpad doesn't)
+    const WHEEL_WINDOW = 100; // ms of scrolling measured for a swipe's speed
+    const RESWIPE_AFTER = 300; // ms after a switch before a new swipe can be picked out of momentum
+    const SWITCH_GAP = 250; // ms between switches at the least (wheel and keys)
+    let lastSwitch = -Infinity;
+    const swipe = { last: -Infinity, dir: 0, travel: 0, back: 0, done: false, peak: 0, slowed: false, low: Infinity, rising: 0, samples: [] };
+
+    function startSwipe(dir) {
+        swipe.dir = dir;
+        swipe.travel = 0;
+        swipe.back = 0;
+        swipe.done = false;
+        swipe.peak = 0;
+        swipe.slowed = false;
+        swipe.low = Infinity;
+        swipe.rising = 0;
+    }
+
+    function wheelPixels(e) {
+        if (e.deltaMode === 1) return e.deltaY * 16; // lines (Firefox, some mice)
+        if (e.deltaMode === 2) return e.deltaY * window.innerHeight; // pages
+        return e.deltaY;
+    }
+
+    workCinema.addEventListener("wheel", (e) => {
+        if (menuOpen()) return;
+        e.preventDefault();
+        if (Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+        const delta = wheelPixels(e);
+        if (!delta) return;
+        const t = e.timeStamp || performance.now();
+        const dir = delta > 0 ? 1 : -1;
+        let amount = Math.abs(delta);
+        const samples = swipe.samples;
+
+        if (t - swipe.last > WHEEL_PAUSE) {
+            startSwipe(dir);
+            samples.length = 0;
+        } else if (dir !== swipe.dir) {
+            swipe.last = t;
+            swipe.back += amount;
+            if (swipe.back < WHEEL_TRAVEL) return; // a stray event against the swipe
+            amount = swipe.back;
+            startSwipe(dir);
+            samples.length = 0;
+        } else {
+            swipe.back = 0;
+        }
+        swipe.last = t;
+
+        samples.push([t, amount]);
+        while (samples[0][0] < t - WHEEL_WINDOW) samples.shift();
+        const speed = samples.reduce((sum, [, px]) => sum + px, 0);
+
+        if (swipe.done) {
+            if (!swipe.slowed && speed < swipe.peak * 0.5) swipe.slowed = true;
+            if (swipe.slowed) {
+                const rising = speed > swipe.low * 2.5 && speed - swipe.low >= 30;
+                swipe.rising = rising ? swipe.rising + 1 : 0;
+                if (!rising) swipe.low = Math.min(swipe.low, speed);
+                if (swipe.rising >= 2 && t - lastSwitch >= RESWIPE_AFTER) startSwipe(dir);
+            }
+        }
+        swipe.peak = Math.max(swipe.peak, speed);
+        swipe.travel += amount;
+
+        if (!swipe.done && swipe.travel >= WHEEL_TRAVEL && t - lastSwitch >= SWITCH_GAP) {
+            swipe.done = true;
+            lastSwitch = t;
+            stepProject(dir);
+        }
+    }, { passive: false });
+
+    // Keyboard navigation (Down/Up, PageDown/PageUp, Space, Left/Right); a key held down doesn't run through them
+    document.addEventListener("keydown", (e) => {
+        if (e.metaKey || e.ctrlKey || e.altKey || menuOpen()) return;
+        let dir = 0;
+        if (e.key === "ArrowDown" || e.key === "PageDown" || e.key === "ArrowRight") dir = 1;
+        else if (e.key === "ArrowUp" || e.key === "PageUp" || e.key === "ArrowLeft") dir = -1;
+        else if (e.key === " " && e.target === document.body) dir = e.shiftKey ? -1 : 1;
+        if (!dir) return;
+        e.preventDefault();
+        const now = e.timeStamp || performance.now();
+        if (e.repeat || now - lastSwitch < SWITCH_GAP) return;
+        lastSwitch = now;
+        stepProject(dir);
+    });
+
+    // Vertical swipe on a touch screen (up -> next project, down -> previous), one project per swipe
+    let touch = null;
+
+    workCinema.addEventListener("touchstart", (e) => {
+        touch = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+    }, { passive: true });
+
+    // the page never scrolls or rubber-bands under a vertical swipe
+    workCinema.addEventListener("touchmove", (e) => {
+        if (!touch || menuOpen() || !e.cancelable) return;
+        const dx = e.touches[0].clientX - touch.x;
+        const dy = e.touches[0].clientY - touch.y;
+        if (Math.abs(dy) > Math.abs(dx)) e.preventDefault();
+    }, { passive: false });
+
+    workCinema.addEventListener("touchend", (e) => {
+        const start = touch;
+        touch = null;
+        if (!start || menuOpen() || !e.changedTouches.length) return;
+        const dx = e.changedTouches[0].clientX - start.x;
+        const dy = e.changedTouches[0].clientY - start.y;
+        if (Math.abs(dy) < 42 || Math.abs(dy) < Math.abs(dx) * 1.2) return;
+        stepProject(dy < 0 ? 1 : -1);
+    }, { passive: true });
+
+    workCinema.addEventListener("touchcancel", () => (touch = null), { passive: true });
+}
 
 // Run last, once the layout is final
 runScrollEffects(); // correct state if the page loads already scrolled
