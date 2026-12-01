@@ -637,7 +637,7 @@ body {
     border-radius: 10px;
     background: none;
     font: inherit;
-    font-weight: var(--weight-medium);
+    font-weight: var(--weight-regular);
     color: var(--text-primary);
     cursor: pointer;
     text-align: left;
