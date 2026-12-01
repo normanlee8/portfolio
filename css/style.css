@@ -487,7 +487,9 @@ body {
 .nav-container {
     display: flex;
     align-items: center;
-    gap: var(--space-md);
+    /* subtracts the hamburger bars' extra 4.5px inset inside the 30px box (+ 1px divider)
+       so theme icon → divider and divider → hamburger bars match visually */
+    gap: calc(var(--space-md) - 3.5px);
 }
 
 /* Theme toggle: an icon button outside the menu, so it reads as a control
@@ -511,7 +513,7 @@ body {
     top: 50%;
     left: calc(100% + var(--space-md) / 2);
     width: 1px;
-    height: 1.25rem;
+    height: 1.375rem;
     background-color: var(--line-faint);
     translate: 0 -50%;
 }
@@ -521,9 +523,8 @@ body {
     align-items: center;
     justify-content: center;
     padding: var(--space-xs);
-    /* steps in from the content's right edge by the same amount the divider sits to its left (half of --space-md),
-       so the icon (and the X it turns into) has the same space on both sides, as the theme button does on wider screens */
-    margin-right: calc(var(--space-md) / 2);
+    /* matches the hamburger bars' right gap to the divider gap (subtracts the 4.5px inset inside the 30px box) */
+    margin-right: calc(var(--space-md) / 2 - 4.5px);
     border: none;
     border-radius: 10px;
     background: none;
@@ -546,16 +547,16 @@ body {
 .hamburger-box {
     position: relative;
     display: block;
-    width: 28px;
-    height: 28px;
+    width: 30px;
+    height: 30px;
 }
 
 .bar {
-    --bar-thickness: 1.75px;
+    --bar-thickness: 1.9px;
     position: absolute;
     left: 50%;
     top: 50%;
-    width: 19.25px;
+    width: 21px;
     height: var(--bar-thickness);
     margin-top: calc(var(--bar-thickness) / -2); /* stays centered as thickness changes */
     border-radius: 999px;
@@ -564,9 +565,9 @@ body {
                 margin-top 0.3s ease, opacity 0.2s ease;
 }
 
-/* Closed: three horizontal bars, 7px apart */
+/* Closed: three horizontal bars, 7.5px apart */
 .bar-top {
-    transform: translate(-50%, -7px) rotate(0deg);
+    transform: translate(-50%, -7.5px) rotate(0deg);
 }
 
 .bar-middle {
@@ -574,12 +575,12 @@ body {
 }
 
 .bar-bottom {
-    transform: translate(-50%, 7px) rotate(0deg);
+    transform: translate(-50%, 7.5px) rotate(0deg);
 }
 
 .hamburger-menu[aria-expanded="true"] .bar-top {
-    --bar-thickness: 2.1px; /* optical correction: diagonals read thinner */
-    width: 29px;
+    --bar-thickness: 2.25px; /* optical correction: diagonals read thinner */
+    width: 31px;
     transform: translate(-50%, 0) rotate(45deg);
 }
 
@@ -588,8 +589,8 @@ body {
 }
 
 .hamburger-menu[aria-expanded="true"] .bar-bottom {
-    --bar-thickness: 2.1px;
-    width: 29px;
+    --bar-thickness: 2.25px;
+    width: 31px;
     transform: translate(-50%, 0) rotate(-45deg);
 }
 
@@ -702,6 +703,8 @@ body {
 /* Theme toggle icons */
 .theme-toggle-btn svg {
     display: none;
+    width: 22px;
+    height: 22px;
 }
 
 .theme-toggle-btn .moon-icon {
@@ -5280,23 +5283,22 @@ body:has(.page-nav) {
         content: none; /* no hamburger to divide from; the divider sits before the button instead */
     }
 
-    /* the theme button steps in from the content's right edge by the same amount the divider sits to its left
-       (half of --space-lg), so the icon has the same space on both sides at every width: that, plus the button's
-       own 4px padding */
+    /* About → divider, divider → theme icon, and theme icon → right edge all match at half of --space-lg
+       (subtracting the button's own --space-xs padding on the icon's sides so the click target stays intact) */
     .nav-container {
         order: 1;
         position: relative;
-        margin-left: var(--space-lg);
-        margin-right: calc(var(--space-lg) / 2);
+        margin-left: calc(var(--space-lg) - var(--space-xs) + 1px);
+        margin-right: calc(var(--space-lg) / 2 - var(--space-xs));
     }
 
     .nav-container::before {
         content: "";
         position: absolute;
         top: 50%;
-        right: calc(100% + var(--space-lg) / 2);
+        right: calc(100% + var(--space-lg) / 2 - var(--space-xs));
         width: 1px;
-        height: 1.25rem;
+        height: 1.375rem;
         background-color: var(--line-faint);
         translate: 0 -50%;
     }
