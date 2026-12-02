@@ -703,8 +703,8 @@ body {
 /* Theme toggle icons */
 .theme-toggle-btn svg {
     display: none;
-    width: 22px;
-    height: 22px;
+    width: 20px;
+    height: 20px;
 }
 
 .theme-toggle-btn .moon-icon {
