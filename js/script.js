@@ -53,12 +53,20 @@ function addScrollEffect(effect) {
 // The page's length is measured only when it may have changed (a resize, or the page growing), not on every scroll
 // frame: measuring right after the effects' last changes would make the browser lay the page out again each frame
 let pageLength = null;
+const remeasureHooks = [];
+
+function onRemeasure(fn) {
+    remeasureHooks.push(fn);
+}
 
 function runScrollEffects() {
     scrollFrame = 0;
     const y = Math.max(window.scrollY, 0); // iOS can overscroll above the top
     const height = window.innerHeight;
-    if (pageLength === null) pageLength = document.documentElement.scrollHeight;
+    if (pageLength === null) {
+        pageLength = document.documentElement.scrollHeight;
+        remeasureHooks.forEach((fn) => fn());
+    }
     const scrollable = pageLength - height;
     const view = { y, height, progress: scrollable > 0 ? Math.min(y / scrollable, 1) : 0 };
     const changes = scrollEffects.map((effect) => effect(view));
@@ -133,15 +141,22 @@ if (!(window.CSS && CSS.supports('animation-timeline: scroll()'))) {
 
 // Work Dropdown: right-aligned under Work, never runs past the header's left edge; long titles wrap instead
 const projectMenu = document.querySelector('.project-menu');
+const desktopHeader = window.matchMedia('(min-width: 768px)');
+let fitMenuFrame = 0;
 
 function fitProjectMenu() {
+    fitMenuFrame = 0;
+    if (!desktopHeader.matches) return;
     const contentLeft = header.getBoundingClientRect().left + parseFloat(getComputedStyle(header).paddingLeft);
     const room = projectMenu.getBoundingClientRect().right - contentLeft;
     projectMenu.style.setProperty('--menu-room', `${Math.max(room, 0)}px`);
 }
 
 if (projectMenu) {
-    window.addEventListener('resize', fitProjectMenu);
+    const queueFitMenu = () => {
+        if (!fitMenuFrame) fitMenuFrame = requestAnimationFrame(fitProjectMenu);
+    };
+    window.addEventListener('resize', queueFitMenu, { passive: true });
     document.fonts.ready.then(fitProjectMenu); // the nav's width depends on the loaded font
     fitProjectMenu();
 }
@@ -194,7 +209,9 @@ if (protoDialog && protoLink && typeof protoDialog.showModal === 'function') {
         protoDialog.classList.toggle('is-sheet-open', Boolean(e.data.open));
     });
 
-    window.addEventListener('resize', fitPrototype);
+    window.addEventListener('resize', () => {
+        if (protoDialog.open) fitPrototype();
+    }, { passive: true });
     protoDialog.querySelector('.proto-close').addEventListener('click', () => protoDialog.close());
 
     // clicking the dimmed area around the phone closes it (Esc does too, natively)
@@ -435,7 +452,9 @@ darkQuery.addEventListener("change", applyTheme);
 const menu = document.getElementById("menu");
 const burger = document.querySelector(".hamburger-menu");
 
-function setMenu(open) {
+function setMenu(open, animate = true) {
+    if (animate) menu.classList.add("is-animated");
+    else menu.classList.remove("is-animated");
     menu.classList.toggle("hidden", !open);
     burger.setAttribute("aria-expanded", open);
 }
@@ -445,16 +464,21 @@ burger.addEventListener("click", () => {
 });
 
 document.addEventListener("click", (e) => {
-    if (!menu.contains(e.target) && !burger.contains(e.target)) setMenu(false);
+    if (!menu.contains(e.target) && !burger.contains(e.target) && !menu.classList.contains("hidden")) setMenu(false);
 });
 
 document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") setMenu(false);
+    if (e.key === "Escape" && !menu.classList.contains("hidden")) setMenu(false);
 });
 
 // Close the menu when returning with Back/Forward
 window.addEventListener("pageshow", (e) => {
-    if (e.persisted) setMenu(false);
+    if (e.persisted) setMenu(false, false);
+});
+
+// Crossing the desktop/mobile header breakpoint: close without animating so it never ghosts on resize
+desktopHeader.addEventListener("change", () => {
+    setMenu(false, false);
 });
 
 // Header links to the page you're on scroll back to the top instead of reloading
@@ -611,18 +635,29 @@ const ARROW_IDLE_MS = 1500; // a still cursor is let go after this long
 
 if (locationArrow) {
     let heading = ARROW_REST; // keeps counting past 360 so it always turns the short way
+    let lastHeading = ARROW_REST;
     let idleTimer = null;
+    let arrowCenter = null;
+
+    const clearArrowCenter = () => (arrowCenter = null);
+    window.addEventListener("scroll", clearArrowCenter, { passive: true });
+    window.addEventListener("resize", clearArrowCenter, { passive: true });
 
     function turnTo(target) {
         heading += ((target - heading + 540) % 360) - 180;
-        locationArrow.style.setProperty("--heading", `${heading}deg`);
+        if (Math.abs(heading - lastHeading) < 0.05) return;
+        lastHeading = heading;
+        locationArrow.style.setProperty("--heading", `${heading.toFixed(2)}deg`);
     }
 
     window.addEventListener("pointermove", (e) => {
-        if (e.pointerType !== "mouse") return;
-        const r = locationArrow.getBoundingClientRect();
-        const dx = e.clientX - (r.left + r.width / 2);
-        const dy = e.clientY - (r.top + r.height / 2);
+        if (e.pointerType !== "mouse" || window.scrollY > window.innerHeight) return;
+        if (!arrowCenter) {
+            const r = locationArrow.getBoundingClientRect();
+            arrowCenter = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+        }
+        const dx = e.clientX - arrowCenter.x;
+        const dy = e.clientY - arrowCenter.y;
         clearTimeout(idleTimer);
         if (Math.hypot(dx, dy) > ARROW_REACH) {
             turnTo(ARROW_REST);
@@ -653,6 +688,11 @@ document.querySelectorAll(".work-thumbnail .view-project").forEach((pill) => {
     const current = { x: 0, y: 0 };
     let frame = null;
     let lastTime = 0;
+    let metrics = null;
+
+    const clearMetrics = () => (metrics = null);
+    window.addEventListener("scroll", clearMetrics, { passive: true });
+    window.addEventListener("resize", clearMetrics, { passive: true });
 
     function place() {
         pill.style.setProperty("--x", `${current.x}px`);
@@ -673,18 +713,31 @@ document.querySelectorAll(".work-thumbnail .view-project").forEach((pill) => {
         }
     }
 
-    function setTarget(e) {
+    function readMetrics() {
         const rect = thumb.getBoundingClientRect();
-        const scale = rect.width / thumb.offsetWidth; // the Work page scales thumbnails on hover
+        metrics = {
+            left: rect.left,
+            top: rect.top,
+            scale: rect.width / (thumb.offsetWidth || 1),
+            pillW: pill.offsetWidth,
+            pillH: pill.offsetHeight,
+            docW: document.documentElement.clientWidth,
+        };
+    }
+
+    function setTarget(e) {
+        if (!metrics) readMetrics();
+        const { left, top, scale, pillW, pillH, docW } = metrics;
         // flips to the top left only when the right side would run off the screen
-        const fitsRight = e.clientX + CURSOR_OFFSET + pill.offsetWidth <= document.documentElement.clientWidth;
-        target.x = (e.clientX - rect.left) / scale + (fitsRight ? CURSOR_OFFSET : -CURSOR_OFFSET - pill.offsetWidth);
-        target.y = (e.clientY - rect.top) / scale - pill.offsetHeight - CURSOR_OFFSET;
+        const fitsRight = e.clientX + CURSOR_OFFSET + pillW <= docW;
+        target.x = (e.clientX - left) / scale + (fitsRight ? CURSOR_OFFSET : -CURSOR_OFFSET - pillW);
+        target.y = (e.clientY - top) / scale - pillH - CURSOR_OFFSET;
     }
 
     // Appear where the cursor enters, not where it last left
     thumb.addEventListener("pointerenter", (e) => {
         if (e.pointerType !== "mouse") return;
+        readMetrics();
         setTarget(e);
         current.x = target.x;
         current.y = target.y;
@@ -703,6 +756,8 @@ document.querySelectorAll(".work-thumbnail .view-project").forEach((pill) => {
             frame = requestAnimationFrame(step);
         }
     });
+
+    thumb.addEventListener("pointerleave", clearMetrics);
 });
 
 // Covers: at rest each cover is one picture of itself (style.css, "Covers at rest"), so scrolling past it costs no more
@@ -766,9 +821,8 @@ function bringToLife(cover, onLive) {
 
 const coverPointer = window.matchMedia("(hover: hover) and (pointer: fine)");
 
-// the part of the page that moves a cover when pointed at: its slice on the Work page, its thumbnail elsewhere
-// (the hover effects in style.css are written for exactly these)
-const coverZone = (cover) => cover.closest(".work-grid .work-card") || cover.closest(".work-thumbnail");
+// the part of the page that moves a cover when pointed at: its thumbnail
+const coverZone = (cover) => cover.closest(".work-thumbnail");
 
 // is the visitor using this cover right now: pointing at its zone, or tabbed into its project
 const inUse = (zone, card) => zone.matches(":hover") || !!card.querySelector(":focus-visible");
@@ -835,6 +889,7 @@ function drawPhoneSides(cover) {
             const img = document.createElement("img");
             img.className = `cover-side is-${theme}`;
             img.alt = "";
+            img.decoding = "async";
             img.src = `data:image/svg+xml,${encodeURIComponent(svg)}`;
             phone.prepend(img);
         });
@@ -866,6 +921,11 @@ document.querySelectorAll(".work-thumbnail .cover-screens").forEach((cover) => {
     let frame = 0;
     let lastTime = 0;
     let restTimer = 0;
+    let thumbRect = null;
+
+    const clearRect = () => (thumbRect = null);
+    window.addEventListener("resize", clearRect, { passive: true });
+    window.addEventListener("scroll", clearRect, { passive: true });
 
     function place() {
         const { x, y } = current;
@@ -924,15 +984,20 @@ document.querySelectorAll(".work-thumbnail .cover-screens").forEach((cover) => {
         restTimer = setTimeout(rest, reduceMotion.matches ? 0 : LIFT_SETTLE);
     });
 
+    thumb.addEventListener("pointerenter", (e) => {
+        if (e.pointerType === "mouse") thumbRect = thumb.getBoundingClientRect();
+    });
+
     thumb.addEventListener("pointermove", (e) => {
         if (e.pointerType !== "mouse" || reduceMotion.matches || !cover.classList.contains("is-live")) return;
-        const rect = thumb.getBoundingClientRect();
-        target.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-        target.y = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+        if (!thumbRect) thumbRect = thumb.getBoundingClientRect();
+        target.x = ((e.clientX - thumbRect.left) / thumbRect.width) * 2 - 1;
+        target.y = ((e.clientY - thumbRect.top) / thumbRect.height) * 2 - 1;
         go();
     });
 
     thumb.addEventListener("pointerleave", () => {
+        thumbRect = null;
         target.x = 0;
         target.y = 0;
         if (current.x || current.y) go();
@@ -1308,19 +1373,6 @@ document.querySelectorAll(".fun-ticket").forEach((ticket) => {
     place();
 });
 
-// Work page: the whole card opens its project
-document.querySelectorAll(".work-grid .work-card").forEach((card) => {
-    const link = card.querySelector(".work-link");
-    if (!link) return;
-
-    card.addEventListener("click", (e) => {
-        if (e.target.closest("a")) return; // real links handle themselves
-        if (window.getSelection().toString()) return; // don't navigate while selecting text
-        if (e.ctrlKey || e.metaKey) window.open(link.href, "_blank");
-        else window.location.href = link.href;
-    });
-});
-
 // Page Navigation (About + project pages)
 const pageNav = document.querySelector(".page-nav");
 
@@ -1426,9 +1478,21 @@ if (pageNav) {
     // The bottom pill (ring, percentage, label) is hidden on wide screens, where the side list takes its place
     // (style.css): there it's left alone, and it catches up when the window narrows
     const pillHidden = window.matchMedia("(min-width: 1280px)");
+    let sectionTops = [];
+    let tocStopTop = Infinity;
+    let tocTopBottom = 0;
+
+    function measurePageNav() {
+        sectionTops = sectionHeaders.map(pageTop);
+        tocStopTop = tocStop ? pageTop(tocStop) : Infinity;
+        tocTopBottom = pillHidden.matches ? tocTop.getBoundingClientRect().bottom : 0;
+    }
+
+    onRemeasure(measurePageNav);
+    document.fonts.ready.then(remeasureScrollEffects);
     pillHidden.addEventListener("change", () => {
         shown.ring = shown.percent = shown.label = null;
-        requestScrollEffects();
+        remeasureScrollEffects();
     });
 
     addScrollEffect(({ y, height, progress }) => {
@@ -1437,11 +1501,11 @@ if (pageNav) {
         const atEnd = percent === 100; // matches the ring reading 100%
 
         // Current section: last header past a third of the screen; none at the end.
-        // Headers run down the page in order, so the first one below the line ends the search
-        const line = height / 3;
+        // Uses cached document offsets (remeasured only on resize / body growth), avoiding forced layout during scroll
+        const line = y + height / 3;
         let current = -1;
-        for (let i = 0; i < sectionHeaders.length; i++) {
-            if (sectionHeaders[i].getBoundingClientRect().top > line) break;
+        for (let i = 0; i < sectionTops.length; i++) {
+            if (sectionTops[i] > line) break;
             current = i;
         }
         if (atEnd) current = -1;
@@ -1452,8 +1516,8 @@ if (pageNav) {
 
         const label = atEnd && !pinned ? "The End" : current >= 0 ? sectionNames[current] : "Scroll Down";
 
-        const tocShown = y > height;
-        const tocCovered = tocStop.getBoundingClientRect().top < tocTop.getBoundingClientRect().bottom;
+        const tocShown = !pill && y > height;
+        const tocCovered = !pill && tocStopTop - y < tocTopBottom;
 
         const next = {
             ring: pill ? (progress * 100).toFixed(1) : shown.ring,
@@ -2054,11 +2118,10 @@ if (workCinema) {
     const stepProject = (dir) => showProject(cinemaIndex + dir, dir);
 
     // the first project plays once the page is actually shown (not while it's prepared in the background); the
-    // others' pictures are decoded ahead once the page is idle, so a project's first appearance doesn't stall the move
-    // on decoding its pictures (the Scoreboard screenshot alone is 7.5 megapixels)
+    // others' pictures are decoded ahead once the page is idle (on phones too), so a project's first appearance
+    // doesn't stall the move on decoding its pictures (the Scoreboard screenshot alone is 7.5 megapixels)
     const playFirst = () => {
-        schedulePlay(cinemaSlides[0], true, FIRST_PLAY_DELAY);
-        if (phone.matches) return;
+        if (!phone.matches) schedulePlay(cinemaSlides[0], true, FIRST_PLAY_DELAY);
         const decodeRest = () => cinemaSlides.slice(1).forEach((slide) => {
             slide.querySelectorAll("img:not(.cover-poster)").forEach((img) => img.decode().catch(() => {}));
         });

@@ -618,7 +618,10 @@ body {
 
     z-index: 9999;
     transform-origin: top right;
-    /* visibility waits for the fade-out */
+}
+
+/* Transition only after the user opens/closes the drawer, so resizing down past 768px never flashes a ghost menu */
+.expanded-menu.is-animated {
     transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s;
 }
 
@@ -994,11 +997,6 @@ body {
     padding-top: var(--space-md);
 }
 
-/* whole card is clickable (script.js) */
-.work-grid .work-card {
-    cursor: pointer;
-}
-
 /* project titles wrap normally, not balanced */
 .work-header {
     font-size: var(--text-xl);
@@ -1338,8 +1336,7 @@ a.work-thumbnail:active {
 }
 
 @media (hover: hover) {
-    .work-thumbnail:hover .cover-scores.is-live .scores-win,
-    .work-grid .work-card:hover .cover-scores.is-live .scores-win {
+    .work-thumbnail:hover .cover-scores.is-live .scores-win {
         transform: translateY(-1.8cqh) scale(1.024);
         box-shadow:
             0 0 0 1px rgb(6 16 45 / 0.22),
@@ -1507,8 +1504,7 @@ a.work-thumbnail:active {
 }
 
 @media (hover: hover) {
-    .work-thumbnail:hover .cover-kiosk.is-live,
-    .work-grid .work-card:hover .cover-kiosk.is-live {
+    .work-thumbnail:hover .cover-kiosk.is-live {
         --a: 1;
         --kiosk-dur: 1.4s;
         --kiosk-reader-dur: 0.9s;
@@ -2204,13 +2200,11 @@ div.work-thumbnail:has(.cover-kiosk) {
 }
 
 @media (hover: hover) {
-    .work-thumbnail:hover .is-live .cover-shade::before,
-    .work-grid .work-card:hover .is-live .cover-shade::before {
+    .work-thumbnail:hover .is-live .cover-shade::before {
         opacity: 0;
     }
 
-    .work-thumbnail:hover .is-live .cover-shade::after,
-    .work-grid .work-card:hover .is-live .cover-shade::after {
+    .work-thumbnail:hover .is-live .cover-shade::after {
         opacity: 1;
     }
 }
@@ -2260,18 +2254,15 @@ div.work-thumbnail:has(.cover-kiosk) {
 }
 
 @media (hover: hover) {
-    .work-thumbnail:hover .is-live .cover-layer.is-list,
-    .work-grid .work-card:hover .is-live .cover-layer.is-list {
+    .work-thumbnail:hover .is-live .cover-layer.is-list {
         --lift: 7cqh;
     }
 
-    .work-thumbnail:hover .is-live .cover-layer.is-today,
-    .work-grid .work-card:hover .is-live .cover-layer.is-today {
+    .work-thumbnail:hover .is-live .cover-layer.is-today {
         --lift: 15cqh;
     }
 
-    .work-thumbnail:hover .is-live .cover-layer.is-logo,
-    .work-grid .work-card:hover .is-live .cover-layer.is-logo {
+    .work-thumbnail:hover .is-live .cover-layer.is-logo {
         --lift: 29cqh;
     }
 }
@@ -4220,6 +4211,7 @@ div.shot > span {
 .footer-details {
     display: flex;
     justify-content: space-between;
+    gap: var(--space-md);
 }
 
 .footer-nav-links {
@@ -4370,8 +4362,23 @@ div.shot > span {
     transform: translateX(100%);
 }
 
-/* where the left column sits close, there's no room for the word */
+/* where the left column sits close, stack the footer cleanly and hide the inline hint */
 @media (max-width: 439px) {
+    .footer-details {
+        flex-direction: column;
+        gap: var(--space-lg);
+    }
+
+    .footer-nav-links {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: var(--space-md) var(--space-lg);
+    }
+
+    .email-location {
+        align-items: flex-start;
+    }
+
     .email-hint {
         display: none;
     }
@@ -5047,6 +5054,18 @@ body:has(.page-nav) {
     gap: var(--space-sm);
 }
 
+@media (max-width: 439px) {
+    .fun-grid {
+        grid-template-columns: 1fr;
+        grid-template-areas:
+            "teams"
+            "boba"
+            "psych"
+            "games"
+            "menu";
+    }
+}
+
 @media (min-width: 1024px) {
     .fun-grid {
         grid-template-areas:
@@ -5625,126 +5644,10 @@ body:has(.page-nav) {
         padding: var(--space-lg) 0;
         border-bottom: 1px solid var(--line-faint);
     }
-
-    /* the lines belong to the cards so they fade in with them */
-    .work-grid {
-        --slices: 3; /* how many projects share the row; the sizes below divide by it */
-        container-type: inline-size; /* for cqi units */
-        display: flex;
-        flex-direction: row;
-        gap: 0;
-        padding: 0;
-        margin: 0 var(--space-md);
-        /* fill the screen below the heading */
-        min-height: calc(100svh - var(--header-height) - var(--text-2xl) * 1.15 - 2 * var(--space-lg) - 1px);
-    }
-
-    .work-grid:not(:has(> .work-card:nth-child(3))) {
-        --slices: 2;
-    }
-
-    /* A slice: the cover, then the details. Pointing at one (or tabbing into it) opens it up: it widens while
-       the other two narrow and dim, and a line lights along its top */
-    .work-grid .work-card {
-        --open: 1.15; /* how much wider the open slice gets; the other two share what's left */
-        position: relative;
-        isolation: isolate;
-        flex: 1 1 0;
-        min-width: 0;
-        width: auto;
-        padding: var(--space-xl) var(--space-md) var(--space-lg);
-        border-bottom: 1px solid var(--line-color); /* matches the footer's lines */
-        border-right: 1px solid var(--line-faint);
-        box-shadow: inset 0 2px 0 transparent;
-        transition: flex-grow 0.55s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.4s ease, box-shadow 0.4s ease;
-    }
-
-    .work-grid .work-card:first-child {
-        border-left: 1px solid var(--line-faint);
-    }
-
-    /* text keeps the width of a narrowed slice, so it never reflows as slices open and close */
-    .work-grid .work-card > * {
-        --slice-content: calc(100cqi / (var(--slices) - 1 + var(--open)) - 2 * var(--space-md) - 1px);
-        width: var(--slice-content);
-        flex-shrink: 0;
-        transition: opacity 0.4s ease;
-    }
-
-    /* the cover runs the slice's full width at a fixed height, so it widens as its slice opens */
-    .work-grid .work-card > .work-thumbnail {
-        width: auto;
-        height: calc((100cqi / var(--slices) - 2 * var(--space-md)) * 9 / 16);
-        aspect-ratio: auto;
-        transition: opacity 0.4s ease, transform 0.4s ease, scale 0.2s ease;
-    }
-
-    .work-grid .work-card > .work-header {
-        width: max-content;
-        max-width: var(--slice-content);
-    }
-
-    /* the open slice */
-    .work-grid .work-card:focus-within {
-        flex-grow: var(--open);
-        background-color: var(--bg-thumbnail);
-        box-shadow: inset 0 2px 0 var(--accent-color);
-    }
-
-    /* its cover grows a touch */
-    .work-grid .work-card:focus-within .work-thumbnail {
-        transform: scale(1.005);
-    }
-
-    /* pills switch to the page color to stay visible */
-    .work-grid .work-card:focus-within .pill-tag {
-        background-color: var(--bg-color);
-    }
-
-    /* the other two step back. (The grid holds only the slices, edge to edge, so "the grid is focused within / hovered"
-       is "one of its slices is". Written that way, not with :has(), because a :has() around :hover makes the browser
-       restyle the whole page whenever the element under the pointer changes, which it does on every frame of a
-       scroll) */
-    .work-grid:focus-within .work-card:not(:focus-within) > * {
-        opacity: 0.7;
-    }
-
-    @media (hover: hover) {
-        .work-grid .work-card:hover {
-            flex-grow: var(--open);
-            background-color: var(--bg-thumbnail);
-            box-shadow: inset 0 2px 0 var(--accent-color);
-        }
-
-        .work-grid .work-card:hover .work-thumbnail {
-            transform: scale(1.005);
-        }
-
-        .work-grid .work-card:hover .pill-tag {
-            background-color: var(--bg-color);
-        }
-
-        .work-grid:hover .work-card:not(:hover) > * {
-            opacity: 0.7;
-        }
-
-        /* the slice under the pointer wins over one that only has keyboard focus */
-        .work-grid:hover .work-card:hover > * {
-            opacity: 1;
-        }
-    }
 }
 
 @media (min-width: 768px) and (prefers-reduced-motion: reduce) {
     .project-menu {
-        transition: none;
-    }
-}
-
-/* Reduced motion: Work slices don't animate */
-@media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
-    .work-grid .work-card,
-    .work-grid .work-card > * {
         transition: none;
     }
 }
