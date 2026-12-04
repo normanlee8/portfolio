@@ -1439,10 +1439,23 @@ if (pageNav) {
         if (["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "].includes(e.key)) unpinSection();
     });
 
-    addMenuItem("Return to Top", () => window.scrollTo({ top: 0 }));
     const sectionItems = sectionHeaders.map((h, i) =>
         addMenuItem(h.textContent.trim(), () => goToSection(i))
     );
+
+    // Return to Top: pinned at the bottom of the menu (below the scrollable list) as a distinct action button
+    const sectionMenuTop = document.createElement("button");
+    sectionMenuTop.type = "button";
+    sectionMenuTop.className = "section-menu-top";
+    sectionMenuTop.innerHTML =
+        '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">' +
+        '<path fill-rule="evenodd" d="M8 15a.5.5 0 0 0 .5-.5V2.707l3.146 3.147a.5.5 0 0 0 .708-.708l-4-4a.5.5 0 0 0-.708 0l-4 4a.5.5 0 1 0 .708.708L7.5 2.707V14.5a.5.5 0 0 0 .5.5"/>' +
+        '</svg><span>Return to Top</span>';
+    sectionMenuTop.addEventListener("click", () => {
+        window.scrollTo({ top: 0 });
+        setSectionMenu(false);
+    });
+    sectionMenu.querySelector(".section-menu-inner").append(sectionMenuTop);
 
     // Wide screens (1280px+): side list and return-to-top
     const toc = document.querySelector(".page-toc");
@@ -1514,7 +1527,7 @@ if (pageNav) {
         const pinned = pinnedSection !== null;
         if (pinned) current = pinnedSection;
 
-        const label = atEnd && !pinned ? "The End" : current >= 0 ? sectionNames[current] : "Scroll Down";
+        const label = atEnd && !pinned ? "The End" : current >= 0 ? sectionNames[current] : "Contents";
 
         const tocShown = !pill && y > height;
         const tocCovered = !pill && tocStopTop - y < tocTopBottom;
