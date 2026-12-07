@@ -22,6 +22,8 @@
     <link rel="icon" href="/favicon.svg?v=4" type="image/svg+xml">
     <link rel="icon" href="/icon-192.png?v=4" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#ECEAE5">
     <!-- Load Theme -->
     <script>
         // Prepared in the background (speculation rules, below): the fade-in waits until the page is shown (style.css)
@@ -32,9 +34,14 @@
         {
             const savedTheme = localStorage.getItem("theme");
             const systemPrefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-            if (savedTheme === "dark" || (!savedTheme && systemPrefersDark)) {
-                document.documentElement.classList.add("dark-theme");
-            }
+            const isDark = savedTheme === "dark" || (!savedTheme && systemPrefersDark);
+            const themeColor = isDark ? "#2A2A28" : "#ECEAE5";
+            const themeScheme = isDark ? "dark" : "light";
+            if (isDark) document.documentElement.classList.add("dark-theme");
+            document.documentElement.style.colorScheme = themeScheme;
+            document.documentElement.style.backgroundColor = themeColor;
+            document.querySelector('meta[name="theme-color"]').content = themeColor;
+            document.querySelector('meta[name="color-scheme"]').content = themeScheme;
         }
         // Safari (on Macs, iPhones and iPads, where every browser is Safari underneath) draws the kiosk's 3D panels in
         // the wrong order, so there it's shown as pictures (style.css): known before the first frame

@@ -13,6 +13,7 @@
 @font-face { font-family: "SF Pro Rounded"; font-weight: 700; src: local("SF Pro Rounded Bold"), local("SFProRounded-Bold"), url("fonts/SF-Pro-Rounded-Bold.otf") format("opentype"); }
 
 :root {
+  color-scheme: dark;
   --text: #ffffff;
   --text-secondary: rgba(235, 240, 255, 0.55);
   --text-tertiary: rgba(235, 240, 255, 0.45);
@@ -36,6 +37,7 @@
 html,
 body {
   height: 100%;
+  background: #05070d;
 }
 
 body {

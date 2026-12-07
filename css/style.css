@@ -37,6 +37,7 @@
 }
 
 :root {
+    color-scheme: light;
     /* Default Colors */
     --bg-color: #ECEAE5;
     --text-primary: #2B2A27;   /* 12:1 on the background */
@@ -135,6 +136,7 @@
 
 /* Dark Mode */
 :root.dark-theme {
+    color-scheme: dark;
     /* Background & Text */
     --bg-color: #2A2A28;
     --text-primary: #ECEAE5;   /* 12:1 on the background */
@@ -164,6 +166,7 @@
 }
 
 html {
+    background-color: var(--bg-color);
     scroll-padding-top: calc(var(--header-height) + var(--space-lg));
     scrollbar-gutter: stable; /* the page doesn't shift sideways when a popup hides the scrollbar */
 }
@@ -4362,21 +4365,11 @@ div.shot > span {
     transform: translateX(100%);
 }
 
-/* where the left column sits close, stack the footer cleanly and hide the inline hint */
+/* where the two columns sit close, stack the right column below the links (kept right-aligned) and hide the inline hint */
 @media (max-width: 439px) {
     .footer-details {
         flex-direction: column;
         gap: var(--space-lg);
-    }
-
-    .footer-nav-links {
-        flex-direction: row;
-        flex-wrap: wrap;
-        gap: var(--space-md) var(--space-lg);
-    }
-
-    .email-location {
-        align-items: flex-start;
     }
 
     .email-hint {

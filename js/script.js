@@ -184,6 +184,7 @@ if (protoDialog && protoLink && typeof protoDialog.showModal === 'function') {
         protoFrame.src = protoFrame.dataset.src; // a fresh load each time, so it always starts on its home screen
         fitPrototype();
         protoDialog.showModal();
+        syncBrowserTheme(getPreferredTheme() === "dark");
     });
 
     // it stays hidden while it loads (style.css) and fades in once it's fully drawn: its games, logos and tip are
@@ -200,6 +201,7 @@ if (protoDialog && protoLink && typeof protoDialog.showModal === 'function') {
             protoFrame.src = 'about:blank';
         }
         protoDialog.classList.remove('is-sheet-open');
+        syncBrowserTheme(getPreferredTheme() === "dark");
     });
 
     // the prototype says when its game card is open: on phones the close button sits over the card's date, so it
@@ -210,7 +212,10 @@ if (protoDialog && protoLink && typeof protoDialog.showModal === 'function') {
     });
 
     window.addEventListener('resize', () => {
-        if (protoDialog.open) fitPrototype();
+        if (protoDialog.open) {
+            fitPrototype();
+            syncBrowserTheme(getPreferredTheme() === "dark");
+        }
     }, { passive: true });
     protoDialog.querySelector('.proto-close').addEventListener('click', () => protoDialog.close());
 
@@ -349,6 +354,99 @@ if (graphicsSeen !== "low" && graphicsSeen !== "slow") {
 // Theme Toggle
 const themeToggleBtn = document.querySelector(".theme-toggle-btn");
 const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+const isAppleWebKit = navigator.vendor === "Apple Computer, Inc.";
+const isTouchSafari = isAppleWebKit && navigator.maxTouchPoints > 0;
+const THEME_COLORS = {
+    light: { hex: "#ECEAE5" },
+    dark:  { hex: "#2A2A28" },
+    proto: { hex: "#004088" },
+};
+const fullScreenProto = window.matchMedia("(max-width: 500px)");
+let browserThemeGen = 0;
+let browserThemeProbe = null;
+let lastBrowserHex = document.querySelector('meta[name="theme-color"]')?.content.toLowerCase() || "";
+
+function getBrowserThemeTarget(isDark) {
+    if (protoDialog && protoDialog.open && fullScreenProto.matches) {
+        return { entry: THEME_COLORS.proto, scheme: "dark" };
+    }
+    return {
+        entry: isDark ? THEME_COLORS.dark : THEME_COLORS.light,
+        scheme: isDark ? "dark" : "light",
+    };
+}
+
+function updateThemeMeta(color, scheme, replaceMeta = false) {
+    let schemeMeta = document.querySelector('meta[name="color-scheme"]');
+    if (!schemeMeta) {
+        schemeMeta = document.createElement("meta");
+        schemeMeta.name = "color-scheme";
+        document.head.append(schemeMeta);
+    }
+    if (schemeMeta.content !== scheme) schemeMeta.content = scheme;
+
+    let colorMeta = document.querySelector('meta[name="theme-color"]');
+    if (!colorMeta) {
+        colorMeta = document.createElement("meta");
+        colorMeta.name = "theme-color";
+        colorMeta.content = color;
+        document.head.append(colorMeta);
+    } else if (colorMeta.content.toLowerCase() !== color.toLowerCase()) {
+        if (replaceMeta) {
+            const next = document.createElement("meta");
+            next.name = "theme-color";
+            next.content = color;
+            colorMeta.replaceWith(next);
+        } else {
+            colorMeta.content = color;
+        }
+    }
+}
+
+function applyBrowserThemeDOM(color, scheme, replaceMeta = false) {
+    document.documentElement.style.colorScheme = scheme;
+    document.documentElement.style.backgroundColor = color;
+    if (document.body) document.body.style.backgroundColor = color;
+    updateThemeMeta(color, scheme, replaceMeta);
+}
+
+function clearBrowserThemeProbe() {
+    if (browserThemeProbe) {
+        browserThemeProbe.remove();
+        browserThemeProbe = null;
+    }
+}
+
+// Mounts a top-edge fixed strip in the new theme color for one painted frame so iOS Safari 26's
+// FixedContainerEdges / PageColorSampler re-samples the top edge immediately on Frame 1 instead of staying stuck
+// until the next scroll. Double rAF guarantees the strip is actually committed for one paint before removal
+function pulseSafariTopProbe(color) {
+    if (!isAppleWebKit || !document.body) return;
+    const gen = ++browserThemeGen;
+    clearBrowserThemeProbe();
+    const probe = document.createElement("div");
+    probe.setAttribute("aria-hidden", "true");
+    probe.style.cssText = `position:fixed;top:0;left:0;right:0;height:5px;z-index:9999;background:${color};`;
+    document.body.append(probe);
+    browserThemeProbe = probe;
+    void probe.offsetHeight;
+    requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+            if (gen !== browserThemeGen) return;
+            clearBrowserThemeProbe();
+        });
+    });
+}
+
+function syncBrowserTheme(isDark, { pulse = true } = {}) {
+    const { entry, scheme } = getBrowserThemeTarget(isDark);
+    const changed = lastBrowserHex !== entry.hex.toLowerCase();
+
+    applyBrowserThemeDOM(entry.hex, scheme, changed && isAppleWebKit);
+    lastBrowserHex = entry.hex.toLowerCase();
+
+    if (changed && pulse) pulseSafariTopProbe(entry.hex);
+}
 
 // Saved choice wins; otherwise follow the system setting
 function getPreferredTheme() {
@@ -357,9 +455,10 @@ function getPreferredTheme() {
     return darkQuery.matches ? "dark" : "light";
 }
 
-function applyTheme() {
+function applyTheme(options) {
     const isDark = getPreferredTheme() === "dark";
     document.documentElement.classList.toggle("dark-theme", isDark);
+    syncBrowserTheme(isDark, options);
     updateButtonAria(isDark);
 }
 
@@ -426,19 +525,33 @@ themeToggleBtn.addEventListener("click", () => {
     }
 
     const page = document.documentElement;
+    const { entry, scheme } = getBrowserThemeTarget(isDarkNow);
+
+    // Push theme-color and color-scheme synchronously before startViewTransition so Safari updates the status
+    // bar immediately on the tap rather than waiting for the 200ms cross-fade to finish
+    updateThemeMeta(entry.hex, scheme, isAppleWebKit);
+
     function switchNow() {
         page.classList.add("theme-instant");
-        applyTheme();
+        applyTheme({ pulse: true });
         getComputedStyle(page).color; // the new colors land now, with no transitions running
         page.classList.remove("theme-instant");
     }
 
-    if (!document.startViewTransition || reduceMotion.matches || page.classList.contains("low-gfx")) switchNow();
-    else document.startViewTransition(switchNow).ready.catch(() => {}); // a quicker second click cuts this fade short
+    // On iOS/iPadOS Safari, startViewTransition blocks Safari's top-edge status bar sampler for the 200ms fade,
+    // so switch directly there for an instant page + status bar update; desktop keeps the smooth cross-fade
+    if (!document.startViewTransition || isTouchSafari || reduceMotion.matches || page.classList.contains("low-gfx")) {
+        switchNow();
+    } else {
+        document.startViewTransition(switchNow).ready.catch(() => {}); // a quicker second click cuts this fade short
+    }
 });
 
-// Re-check when a page is shown, including from Back/Forward
-window.addEventListener("pageshow", applyTheme);
+// Re-check when a page is shown, including from Back/Forward or prerendering
+window.addEventListener("pageshow", () => applyTheme());
+if (document.prerendering) {
+    document.addEventListener("prerenderingchange", () => applyTheme(), { once: true });
+}
 
 // Keep other open tabs of your site in sync
 window.addEventListener("storage", (e) => {
@@ -446,7 +559,7 @@ window.addEventListener("storage", (e) => {
 });
 
 // Follow the system theme if there's no saved choice
-darkQuery.addEventListener("change", applyTheme);
+darkQuery.addEventListener("change", () => applyTheme());
 
 // Hamburger menu
 const menu = document.getElementById("menu");
